@@ -19,6 +19,9 @@ final class WorkoutScreenModel {
     Completion.order { ($0.completedAt.desc(), $0.id.desc()) }.limit(20)
   ) private var completionHistory
   @ObservationIgnored @FetchAll(Completion.all) private var allCompletions
+  @ObservationIgnored @FetchAll(
+    ProgramRevision.order { ($0.acceptedAt.desc(), $0.id.desc()) }.limit(1)
+  ) private var latestProgramRevisions
   @ObservationIgnored @Shared(.appStorage("fitHappensDeclinedHealthWorkouts"))
   private var declinedWorkoutEndDatesRaw = ""
 
@@ -44,10 +47,15 @@ final class WorkoutScreenModel {
     }
   }
 
+  func daysAgo(_ workout: HealthWorkout, calendar: Calendar) -> Int {
+    StrengthWorkoutCandidate.daysAgo(workout, now: date.now, calendar: calendar)
+  }
+
   var healthWorkoutCandidate: HealthWorkout? {
     StrengthWorkoutCandidate.pick(
       from: recentStrengthWorkouts,
       latestCompletionAt: latestCompletion?.completedAt,
+      latestProgramRevisionAt: latestProgramRevisions.first?.acceptedAt,
       linkedWorkoutIDs: Set(allCompletions.compactMap(\.healthWorkoutID)),
       declinedWorkoutIDs: Set(declinedWorkoutEndDates.keys),
       now: date.now
@@ -119,7 +127,11 @@ final class WorkoutScreenModel {
       return
     }
     let currentDate = date.now
-    let windowStart = currentDate.addingTimeInterval(-12 * 60 * 60)
+    let windowStart = StrengthWorkoutCandidate.windowStart(
+      latestCompletionAt: latestCompletion?.completedAt,
+      latestProgramRevisionAt: latestProgramRevisions.first?.acceptedAt,
+      now: currentDate
+    )
     do {
       let workouts = try await healthClient.strengthWorkouts(windowStart, currentDate)
       recentStrengthWorkouts = workouts

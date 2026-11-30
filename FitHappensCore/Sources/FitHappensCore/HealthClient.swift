@@ -192,21 +192,41 @@ public extension DependencyValues {
 }
 
 public enum StrengthWorkoutCandidate {
+  public static func windowStart(
+    latestCompletionAt: Date?, latestProgramRevisionAt: Date?, now: Date
+  ) -> Date {
+    [latestCompletionAt, latestProgramRevisionAt]
+      .compactMap { $0 }
+      .reduce(now.addingTimeInterval(-14 * 24 * 60 * 60), max)
+  }
+
+  /// Calendar days between the workout's start and `now`: 0 for today, 1 for yesterday.
+  public static func daysAgo(_ workout: HealthWorkout, now: Date, calendar: Calendar) -> Int {
+    let workoutDay = calendar.startOfDay(for: workout.start)
+    let today = calendar.startOfDay(for: now)
+    return calendar.dateComponents([.day], from: workoutDay, to: today).day ?? 0
+  }
+
   public static func pick(
     from workouts: [HealthWorkout],
     latestCompletionAt: Date?,
+    latestProgramRevisionAt: Date?,
     linkedWorkoutIDs: Set<UUID>,
     declinedWorkoutIDs: Set<UUID>,
     now: Date
   ) -> HealthWorkout? {
-    workouts
+    let cutoff = windowStart(
+      latestCompletionAt: latestCompletionAt, latestProgramRevisionAt: latestProgramRevisionAt, now: now
+    )
+    return workouts
       .filter { workout in
-        workout.start > (latestCompletionAt ?? .distantPast)
-          && workout.end >= now.addingTimeInterval(-12 * 60 * 60)
+        workout.start >= cutoff
+          && (latestCompletionAt.map { workout.start > $0 } ?? true)
+          && (latestProgramRevisionAt.map { workout.start > $0 } ?? true)
           && workout.end <= now
           && !linkedWorkoutIDs.contains(workout.id)
           && !declinedWorkoutIDs.contains(workout.id)
       }
-      .max { $0.end < $1.end }
+      .min { $0.start < $1.start }
   }
 }

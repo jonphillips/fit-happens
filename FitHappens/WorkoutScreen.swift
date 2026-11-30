@@ -7,6 +7,7 @@ struct WorkoutScreen: View {
   @Environment(CompletionCorrectionsModel.self) private var correctionsModel
   @Binding var selectedTab: AppTab
   @Environment(\.scenePhase) private var scenePhase
+  @Environment(\.calendar) private var calendar
 
   var body: some View {
     NavigationStack {
@@ -60,6 +61,7 @@ struct WorkoutScreen: View {
       if let candidate = model.healthWorkoutCandidate {
         HealthWorkoutOffer(
           workout: candidate,
+          daysAgo: model.daysAgo(candidate, calendar: calendar),
           nextWorkoutKey: overview.workoutKey,
           accept: model.acceptHealthWorkoutButtonTapped,
           decline: model.declineHealthWorkoutButtonTapped
@@ -120,6 +122,7 @@ struct HealthAccessSection: View {
 
 private struct HealthWorkoutOffer: View {
   var workout: HealthWorkout
+  var daysAgo: Int
   var nextWorkoutKey: String
   var accept: () -> Void
   var decline: () -> Void
@@ -132,10 +135,29 @@ private struct HealthWorkoutOffer: View {
     workout.start.formatted(date: .omitted, time: .shortened)
   }
 
+  private var dayDescription: String? {
+    switch daysAgo {
+    case ...0:
+      return nil
+    case 1:
+      return "Yesterday"
+    case 2...6:
+      return workout.start.formatted(.dateTime.weekday(.wide))
+    default:
+      return workout.start.formatted(.dateTime.month(.abbreviated).day())
+    }
+  }
+
+  private var offerText: String {
+    let workoutDescription = "\(durationMinutes)-minute strength workout at \(startTime)"
+    let dayPrefix = dayDescription.map { "\($0)'s " } ?? ""
+    return "\(dayPrefix)\(workoutDescription) — mark Workout \(nextWorkoutKey) done?"
+  }
+
   var body: some View {
     Section {
       VStack(alignment: .leading, spacing: 12) {
-        Text("\(durationMinutes)-minute strength workout at \(startTime) — mark Workout \(nextWorkoutKey) done?")
+        Text(offerText)
           .font(.headline)
         HStack {
           Button("Mark done", systemImage: "checkmark.circle.fill", action: accept)

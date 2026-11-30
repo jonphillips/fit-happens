@@ -3,6 +3,12 @@
 History, newest first. The PR that completes a dispatch adds its entry naming its branch
 (jon-platform ADR-0005 D5). No dispatch reads this file.
 
+## 2026-11-30 — Offer a Watch workout until it's linked (`effort/watch-workout-window`)
+
+- **Result:** Watch workout offers now cover the 14-day window after the latest completion and program revision, step through eligible workouts oldest first, and name their day. Declined IDs are pruned after workouts leave the window.
+- **Verification:** Ran against aa45556 (pushed to origin/effort/watch-workout-window). Passed: xcodebuild -project FitHappens.xcodeproj -scheme FitHappens -destination generic/platform=iOS Simulator -skipMacroValidation -onlyUsePackageVersionsFromResolvedFile -derivedDataPath .build/DerivedData -clonedSourcePackagesDirPath .build/SourcePackages build; xcodebuild -resolvePackageDependencies -project FitHappens.xcodeproj -scheme FitHappens; swift test --package-path FitHappensInboxKit; swift test --package-path FitHappensMCP; swift test --package-path FitHappensCore; swiftlint lint --strict --quiet. Failed: none. scripts/check-drift.sh passed: strict SwiftLint, Core tests (83), MCP tests (9), inbox tests (1), package resolution, iOS Simulator build, and strict handoff check.
+- **Owed:** watch-workout-window's device gate, in [device-passes.md](device-passes.md).
+
 ## 2026-11-30 — Health authorization can wait (`effort/health-access-pending`)
 
 - **Result:** Activity remains usable while Health authorization is pending. A Connect tap starts a fresh request, screen activations share pending requests, and stale answers are ignored.
