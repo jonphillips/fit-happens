@@ -1,6 +1,5 @@
-# Next Up — Offer a Watch workout until it's linked
+# Next Up — nothing dispatched
 
-**Slices:** effort `watch-workout-window`
-**Briefs:** [docs/efforts/watch-workout-window.md](efforts/watch-workout-window.md)
-**Done when:** per the brief
+Nothing dispatched.
+
 **Owed:** see [device-passes.md](device-passes.md)
