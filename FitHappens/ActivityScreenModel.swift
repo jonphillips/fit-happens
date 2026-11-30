@@ -59,14 +59,18 @@ final class ActivityScreenModel {
   }
 
   func screenAppeared(calendar: Calendar) async {
-    await loadHealth(calendar: calendar)
+    await loadHealth(calendar: calendar, trigger: .screenActivation)
   }
 
   func connectToHealthButtonTapped(calendar: Calendar) async {
-    await loadHealth(calendar: calendar)
+    await loadHealth(calendar: calendar, trigger: .connectButton)
   }
 
-  private func loadHealth(calendar: Calendar) async {
+  private func loadHealth(calendar: Calendar, trigger: HealthAuthorizationRequestTrigger) async {
+    hasLoaded = true
+    if healthReadAccess != .ready {
+      healthReadAccess = .waiting
+    }
     if let currentProgram,
        selectedExerciseKey.map({ key in orderedWeightedExercises.contains(where: { $0.key == key }) }) != true {
       let defaultKey = ActivityProjection.defaultExercise(program: currentProgram, exercises: exercises)?.key
@@ -81,11 +85,10 @@ final class ActivityScreenModel {
       return
     }
     do {
-      let access = try await healthClient.requestReadAuthorization()
+      let access = try await healthClient.requestReadAuthorization(trigger)
       healthReadAccess = access
       guard access == .ready else {
         clearHealthData()
-        hasLoaded = true
         return
       }
       async let strength = healthClient.strengthWorkouts(start, date.now)
@@ -100,7 +103,6 @@ final class ActivityScreenModel {
       clearHealthData()
       healthReadAccess = .failed(error.localizedDescription)
     }
-    hasLoaded = true
   }
 
   private func clearHealthData() {

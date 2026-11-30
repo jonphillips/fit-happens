@@ -40,7 +40,13 @@ public struct HealthBodyMass: Equatable, Sendable {
 public enum HealthReadAccess: Equatable, Sendable {
   case ready
   case needsRequest
+  case waiting
   case failed(String)
+}
+
+public enum HealthAuthorizationRequestTrigger: Equatable, Sendable {
+  case screenActivation
+  case connectButton
 }
 
 public enum HealthAuthorizationRequestStatus: Equatable, Sendable {
@@ -52,7 +58,8 @@ public enum HealthAuthorizationRequestStatus: Equatable, Sendable {
 public actor HealthAuthorizationCoordinator {
   private let requestStatus: @Sendable () async throws -> HealthAuthorizationRequestStatus
   private let requestAuthorization: @Sendable () async throws -> Void
-  private var inFlight: Task<HealthReadAccess, Error>?
+  private var inFlight: (id: UUID, task: Task<HealthReadAccess, Error>)?
+  private var latestAccess: HealthReadAccess = .waiting
 
   public init(
     requestStatus: @escaping @Sendable () async throws -> HealthAuthorizationRequestStatus,
@@ -62,20 +69,44 @@ public actor HealthAuthorizationCoordinator {
     self.requestAuthorization = requestAuthorization
   }
 
-  public func requestReadAccess() async throws -> HealthReadAccess {
+  public func requestReadAccess(
+    triggeredBy trigger: HealthAuthorizationRequestTrigger = .screenActivation
+  ) async throws -> HealthReadAccess {
     try Task.checkCancellation()
-    if let inFlight {
-      let result = try await inFlight.value
-      try Task.checkCancellation()
-      return result
+    if let inFlight, trigger == .screenActivation {
+      return try await finish(inFlight)
     }
 
+    let requestID = UUID()
     let task = Task { try await self.checkAndRequest() }
-    inFlight = task
-    defer { inFlight = nil }
-    let result = try await task.value
-    try Task.checkCancellation()
-    return result
+    let request = (id: requestID, task: task)
+    inFlight = request
+    latestAccess = .waiting
+    return try await finish(request)
+  }
+
+  private func finish(
+    _ request: (id: UUID, task: Task<HealthReadAccess, Error>)
+  ) async throws -> HealthReadAccess {
+    do {
+      let result = try await request.task.value
+      guard inFlight?.id == request.id else {
+        return latestAccess
+      }
+      inFlight = nil
+      latestAccess = result
+      try Task.checkCancellation()
+      return result
+    } catch {
+      if inFlight?.id == request.id {
+        inFlight = nil
+        throw error
+      }
+      if Task.isCancelled {
+        throw CancellationError()
+      }
+      return latestAccess
+    }
   }
 
   private func checkAndRequest() async throws -> HealthReadAccess {
@@ -102,14 +133,14 @@ public actor HealthAuthorizationCoordinator {
 }
 
 public struct HealthClient: Sendable {
-  public var requestReadAuthorization: @Sendable () async throws -> HealthReadAccess
+  public var requestReadAuthorization: @Sendable (HealthAuthorizationRequestTrigger) async throws -> HealthReadAccess
   public var strengthWorkouts: @Sendable (Date, Date) async throws -> [HealthWorkout]
   public var walkingWorkouts: @Sendable (Date, Date) async throws -> [HealthWalkingWorkout]
   public var latestBodyMass: @Sendable () async throws -> HealthBodyMass?
   public var bodyMassSamples: @Sendable (Date, Date) async throws -> [HealthBodyMass]
 
   public init(
-    requestReadAuthorization: @escaping @Sendable () async throws -> HealthReadAccess,
+    requestReadAuthorization: @escaping @Sendable (HealthAuthorizationRequestTrigger) async throws -> HealthReadAccess,
     strengthWorkouts: @escaping @Sendable (Date, Date) async throws -> [HealthWorkout],
     walkingWorkouts: @escaping @Sendable (Date, Date) async throws -> [HealthWalkingWorkout],
     latestBodyMass: @escaping @Sendable () async throws -> HealthBodyMass?,
@@ -123,7 +154,7 @@ public struct HealthClient: Sendable {
   }
 
   public static let unimplemented = Self(
-    requestReadAuthorization: { fatalError("HealthClient is not configured") },
+    requestReadAuthorization: { _ in fatalError("HealthClient is not configured") },
     strengthWorkouts: { _, _ in fatalError("HealthClient is not configured") },
     walkingWorkouts: { _, _ in fatalError("HealthClient is not configured") },
     latestBodyMass: { fatalError("HealthClient is not configured") },
@@ -131,7 +162,7 @@ public struct HealthClient: Sendable {
   )
 
   public static let preview = Self(
-    requestReadAuthorization: { .ready },
+    requestReadAuthorization: { _ in .ready },
     strengthWorkouts: { _, _ in [] },
     walkingWorkouts: { _, _ in [] },
     latestBodyMass: { nil },
@@ -139,7 +170,7 @@ public struct HealthClient: Sendable {
   )
 
   public static let test = Self(
-    requestReadAuthorization: { .ready },
+    requestReadAuthorization: { _ in .ready },
     strengthWorkouts: { _, _ in [] },
     walkingWorkouts: { _, _ in [] },
     latestBodyMass: { nil },

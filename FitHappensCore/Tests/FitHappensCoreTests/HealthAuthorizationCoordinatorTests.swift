@@ -80,22 +80,67 @@ struct HealthAuthorizationCoordinatorTests {
 
   @Test
   func overlappingCallsShareOneRequest() async throws {
-    let requests = CallCounter()
+    let gate = RequestGate()
     let statusChecks = StatusSequence()
     let coordinator = HealthAuthorizationCoordinator(
       requestStatus: { await statusChecks.next() },
+      requestAuthorization: { _ = await gate.holdRequest() }
+    )
+
+    let first = Task { try await coordinator.requestReadAccess() }
+    await gate.waitForRequestCount(1)
+    let second = Task { try await coordinator.requestReadAccess() }
+    await Task.yield()
+    await gate.releaseRequest(1)
+    #expect(try await first.value == .ready)
+    #expect(try await second.value == .ready)
+    #expect(await gate.requestCount == 1)
+    #expect(await statusChecks.value == 2)
+  }
+
+  @Test
+  func connectStartsANewRequestAndDiscardsTheStaleAnswer() async throws {
+    let gate = RequestGate()
+    let statusChecks = OrderedStatusSequence()
+    let coordinator = HealthAuthorizationCoordinator(
+      requestStatus: { await statusChecks.next() },
+      requestAuthorization: { _ = await gate.holdRequest() }
+    )
+
+    let first = Task { try await coordinator.requestReadAccess() }
+    await gate.waitForRequestCount(1)
+    let second = Task { try await coordinator.requestReadAccess(triggeredBy: .connectButton) }
+    await gate.waitForRequestCount(2)
+
+    await gate.releaseRequest(2)
+    #expect(try await second.value == .ready)
+    await gate.releaseRequest(1)
+    #expect(try await first.value == .ready)
+    #expect(await gate.requestCount == 2)
+  }
+
+  @Test
+  func staleRequestThrowReturnsTheNewerAnswer() async throws {
+    let gate = RequestGate()
+    let statusChecks = OrderedStatusSequence()
+    let coordinator = HealthAuthorizationCoordinator(
+      requestStatus: { await statusChecks.next() },
       requestAuthorization: {
-        await requests.increment()
-        try await Task.sleep(for: .milliseconds(50))
+        if await gate.holdRequest() == 1 {
+          throw CancellationError()
+        }
       }
     )
 
-    async let first = coordinator.requestReadAccess()
-    async let second = coordinator.requestReadAccess()
-    #expect(try await first == .ready)
-    #expect(try await second == .ready)
-    #expect(await requests.value == 1)
-    #expect(await statusChecks.value == 2)
+    let first = Task { try await coordinator.requestReadAccess() }
+    await gate.waitForRequestCount(1)
+    let second = Task { try await coordinator.requestReadAccess(triggeredBy: .connectButton) }
+    await gate.waitForRequestCount(2)
+
+    await gate.releaseRequest(2)
+    #expect(try await second.value == .ready)
+    await gate.releaseRequest(1)
+    #expect(try await first.value == .ready)
   }
 }
 
@@ -113,6 +158,46 @@ private actor StatusSequence {
   func next() -> HealthAuthorizationRequestStatus {
     value += 1
     return value == 1 ? .shouldRequest : .unnecessary
+  }
+}
+
+private actor OrderedStatusSequence {
+  private var index = 0
+
+  func next() -> HealthAuthorizationRequestStatus {
+    index += 1
+    return switch index {
+    case 1, 2, 4: .shouldRequest
+    case 3: .unnecessary
+    default: .unknown
+    }
+  }
+}
+
+private actor RequestGate {
+  private(set) var requestCount = 0
+  private var startWaiters: [(Int, CheckedContinuation<Void, Never>)] = []
+  private var releaseWaiters: [Int: CheckedContinuation<Void, Never>] = [:]
+
+  func holdRequest() async -> Int {
+    requestCount += 1
+    let count = requestCount
+    let ready = startWaiters.filter { $0.0 <= count }
+    startWaiters.removeAll { $0.0 <= count }
+    ready.forEach { $0.1.resume() }
+    await withCheckedContinuation { releaseWaiters[count] = $0 }
+    return count
+  }
+
+  func waitForRequestCount(_ count: Int) async {
+    guard requestCount < count else {
+      return
+    }
+    await withCheckedContinuation { startWaiters.append((count, $0)) }
+  }
+
+  func releaseRequest(_ count: Int) {
+    releaseWaiters.removeValue(forKey: count)?.resume()
   }
 }
 

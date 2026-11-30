@@ -1,6 +1,6 @@
-# Next Up — A Health request that never returns
+# Next Up — Offer a Watch workout until it's linked
 
-**Slices:** effort `health-access-pending`
-**Briefs:** [docs/efforts/health-access-pending.md](efforts/health-access-pending.md)
+**Slices:** effort `watch-workout-window`
+**Briefs:** [docs/efforts/watch-workout-window.md](efforts/watch-workout-window.md)
 **Done when:** per the brief
 **Owed:** see [device-passes.md](device-passes.md)
