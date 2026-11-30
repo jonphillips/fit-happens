@@ -132,10 +132,33 @@ private struct HealthWorkoutOffer: View {
     workout.start.formatted(date: .omitted, time: .shortened)
   }
 
+  private var dayDescription: String? {
+    let calendar = Calendar.current
+    let workoutDay = calendar.startOfDay(for: workout.start)
+    let today = calendar.startOfDay(for: .now)
+    let daysAgo = calendar.dateComponents([.day], from: workoutDay, to: today).day ?? 0
+    switch daysAgo {
+    case ...0:
+      return nil
+    case 1:
+      return "Yesterday"
+    case 2...6:
+      return workout.start.formatted(.dateTime.weekday(.wide))
+    default:
+      return workout.start.formatted(.dateTime.month(.abbreviated).day())
+    }
+  }
+
+  private var offerText: String {
+    let workoutDescription = "\(durationMinutes)-minute strength workout at \(startTime)"
+    let dayPrefix = dayDescription.map { "\($0)'s " } ?? ""
+    return "\(dayPrefix)\(workoutDescription) — mark Workout \(nextWorkoutKey) done?"
+  }
+
   var body: some View {
     Section {
       VStack(alignment: .leading, spacing: 12) {
-        Text("\(durationMinutes)-minute strength workout at \(startTime) — mark Workout \(nextWorkoutKey) done?")
+        Text(offerText)
           .font(.headline)
         HStack {
           Button("Mark done", systemImage: "checkmark.circle.fill", action: accept)
