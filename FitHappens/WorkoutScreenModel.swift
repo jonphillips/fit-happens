@@ -47,6 +47,10 @@ final class WorkoutScreenModel {
     }
   }
 
+  func daysAgo(_ workout: HealthWorkout, calendar: Calendar) -> Int {
+    StrengthWorkoutCandidate.daysAgo(workout, now: date.now, calendar: calendar)
+  }
+
   var healthWorkoutCandidate: HealthWorkout? {
     StrengthWorkoutCandidate.pick(
       from: recentStrengthWorkouts,

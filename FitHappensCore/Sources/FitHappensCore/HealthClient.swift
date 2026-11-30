@@ -195,9 +195,16 @@ public enum StrengthWorkoutCandidate {
   public static func windowStart(
     latestCompletionAt: Date?, latestProgramRevisionAt: Date?, now: Date
   ) -> Date {
-    [latestCompletionAt, latestProgramRevisionAt, now.addingTimeInterval(-14 * 24 * 60 * 60)]
+    [latestCompletionAt, latestProgramRevisionAt]
       .compactMap { $0 }
-      .max() ?? now.addingTimeInterval(-14 * 24 * 60 * 60)
+      .reduce(now.addingTimeInterval(-14 * 24 * 60 * 60), max)
+  }
+
+  /// Calendar days between the workout's start and `now`: 0 for today, 1 for yesterday.
+  public static func daysAgo(_ workout: HealthWorkout, now: Date, calendar: Calendar) -> Int {
+    let workoutDay = calendar.startOfDay(for: workout.start)
+    let today = calendar.startOfDay(for: now)
+    return calendar.dateComponents([.day], from: workoutDay, to: today).day ?? 0
   }
 
   public static func pick(

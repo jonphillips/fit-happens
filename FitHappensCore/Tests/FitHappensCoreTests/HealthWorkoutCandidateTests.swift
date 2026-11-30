@@ -68,6 +68,23 @@ struct HealthWorkoutCandidateTests {
     expectNoDifference(candidate, nil)
   }
 
+  @Test func daysAgoCountsCalendarDaysFromTheWorkoutStart() {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = TimeZone(identifier: "America/New_York")!
+    func date(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
+      calendar.date(from: DateComponents(year: 2026, month: 11, day: day, hour: hour, minute: minute))!
+    }
+    func daysAgo(start: Date, now: Date) -> Int {
+      StrengthWorkoutCandidate.daysAgo(
+        healthWorkout(13, start: start, end: start.addingTimeInterval(3_600)), now: now, calendar: calendar
+      )
+    }
+
+    #expect(daysAgo(start: date(30, 7), now: date(30, 21)) == 0)
+    #expect(daysAgo(start: date(29, 23, 30), now: date(30, 0, 10)) == 1)
+    #expect(daysAgo(start: date(27, 7), now: date(30, 9)) == 3)
+  }
+
   @Test func unfinishedWorkoutIsExcluded() {
     let now = Date(timeIntervalSince1970: 1_000_000)
     let unfinished = healthWorkout(12, start: now.addingTimeInterval(-300), end: now.addingTimeInterval(60))

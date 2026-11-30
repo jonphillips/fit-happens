@@ -7,6 +7,7 @@ struct WorkoutScreen: View {
   @Environment(CompletionCorrectionsModel.self) private var correctionsModel
   @Binding var selectedTab: AppTab
   @Environment(\.scenePhase) private var scenePhase
+  @Environment(\.calendar) private var calendar
 
   var body: some View {
     NavigationStack {
@@ -60,6 +61,7 @@ struct WorkoutScreen: View {
       if let candidate = model.healthWorkoutCandidate {
         HealthWorkoutOffer(
           workout: candidate,
+          daysAgo: model.daysAgo(candidate, calendar: calendar),
           nextWorkoutKey: overview.workoutKey,
           accept: model.acceptHealthWorkoutButtonTapped,
           decline: model.declineHealthWorkoutButtonTapped
@@ -120,6 +122,7 @@ struct HealthAccessSection: View {
 
 private struct HealthWorkoutOffer: View {
   var workout: HealthWorkout
+  var daysAgo: Int
   var nextWorkoutKey: String
   var accept: () -> Void
   var decline: () -> Void
@@ -133,10 +136,6 @@ private struct HealthWorkoutOffer: View {
   }
 
   private var dayDescription: String? {
-    let calendar = Calendar.current
-    let workoutDay = calendar.startOfDay(for: workout.start)
-    let today = calendar.startOfDay(for: .now)
-    let daysAgo = calendar.dateComponents([.day], from: workoutDay, to: today).day ?? 0
     switch daysAgo {
     case ...0:
       return nil
