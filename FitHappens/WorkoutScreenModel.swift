@@ -63,7 +63,9 @@ final class WorkoutScreenModel {
   }
 
   private func loadHealth(trigger: HealthAuthorizationRequestTrigger) async {
-    healthReadAccess = .waiting
+    if healthReadAccess != .ready {
+      healthReadAccess = .waiting
+    }
     do {
       let access = try await healthClient.requestReadAuthorization(trigger)
       healthReadAccess = access

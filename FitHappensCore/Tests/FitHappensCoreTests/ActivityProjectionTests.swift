@@ -3,7 +3,7 @@ import Foundation
 import Testing
 
 struct ActivityProjectionTests {
-  @Test func localCompletionRemainsVisibleWithoutAHealthAnswer() {
+  @Test func completionWithoutHealthWorkoutMarksStrengthDay() {
     let calendar = makeCalendar()
     let now = makeDate(calendar, day: 18, hour: 12)
     let completionDate = makeDate(calendar, day: 17, hour: 8)

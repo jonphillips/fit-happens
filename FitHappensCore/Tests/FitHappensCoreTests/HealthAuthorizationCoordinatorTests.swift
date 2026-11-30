@@ -84,14 +84,16 @@ struct HealthAuthorizationCoordinatorTests {
     let statusChecks = StatusSequence()
     let coordinator = HealthAuthorizationCoordinator(
       requestStatus: { await statusChecks.next() },
-      requestAuthorization: { await gate.holdRequest() }
+      requestAuthorization: { _ = await gate.holdRequest() }
     )
 
     let first = Task { try await coordinator.requestReadAccess() }
     await gate.waitForRequestCount(1)
-    #expect(try await coordinator.requestReadAccess() == .waiting)
+    let second = Task { try await coordinator.requestReadAccess() }
+    await Task.yield()
     await gate.releaseRequest(1)
     #expect(try await first.value == .ready)
+    #expect(try await second.value == .ready)
     #expect(await gate.requestCount == 1)
     #expect(await statusChecks.value == 2)
   }
@@ -102,7 +104,7 @@ struct HealthAuthorizationCoordinatorTests {
     let statusChecks = OrderedStatusSequence()
     let coordinator = HealthAuthorizationCoordinator(
       requestStatus: { await statusChecks.next() },
-      requestAuthorization: { await gate.holdRequest() }
+      requestAuthorization: { _ = await gate.holdRequest() }
     )
 
     let first = Task { try await coordinator.requestReadAccess() }
@@ -115,6 +117,30 @@ struct HealthAuthorizationCoordinatorTests {
     await gate.releaseRequest(1)
     #expect(try await first.value == .ready)
     #expect(await gate.requestCount == 2)
+  }
+
+  @Test
+  func staleRequestThrowReturnsTheNewerAnswer() async throws {
+    let gate = RequestGate()
+    let statusChecks = OrderedStatusSequence()
+    let coordinator = HealthAuthorizationCoordinator(
+      requestStatus: { await statusChecks.next() },
+      requestAuthorization: {
+        if await gate.holdRequest() == 1 {
+          throw CancellationError()
+        }
+      }
+    )
+
+    let first = Task { try await coordinator.requestReadAccess() }
+    await gate.waitForRequestCount(1)
+    let second = Task { try await coordinator.requestReadAccess(triggeredBy: .connectButton) }
+    await gate.waitForRequestCount(2)
+
+    await gate.releaseRequest(2)
+    #expect(try await second.value == .ready)
+    await gate.releaseRequest(1)
+    #expect(try await first.value == .ready)
   }
 }
 
@@ -153,13 +179,14 @@ private actor RequestGate {
   private var startWaiters: [(Int, CheckedContinuation<Void, Never>)] = []
   private var releaseWaiters: [Int: CheckedContinuation<Void, Never>] = [:]
 
-  func holdRequest() async {
+  func holdRequest() async -> Int {
     requestCount += 1
     let count = requestCount
     let ready = startWaiters.filter { $0.0 <= count }
     startWaiters.removeAll { $0.0 <= count }
     ready.forEach { $0.1.resume() }
     await withCheckedContinuation { releaseWaiters[count] = $0 }
+    return count
   }
 
   func waitForRequestCount(_ count: Int) async {

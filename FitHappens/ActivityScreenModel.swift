@@ -68,7 +68,9 @@ final class ActivityScreenModel {
 
   private func loadHealth(calendar: Calendar, trigger: HealthAuthorizationRequestTrigger) async {
     hasLoaded = true
-    healthReadAccess = .waiting
+    if healthReadAccess != .ready {
+      healthReadAccess = .waiting
+    }
     if let currentProgram,
        selectedExerciseKey.map({ key in orderedWeightedExercises.contains(where: { $0.key == key }) }) != true {
       let defaultKey = ActivityProjection.defaultExercise(program: currentProgram, exercises: exercises)?.key

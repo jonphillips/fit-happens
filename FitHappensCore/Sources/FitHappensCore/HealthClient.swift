@@ -73,17 +73,24 @@ public actor HealthAuthorizationCoordinator {
     triggeredBy trigger: HealthAuthorizationRequestTrigger = .screenActivation
   ) async throws -> HealthReadAccess {
     try Task.checkCancellation()
-    if inFlight != nil, trigger == .screenActivation {
-      return .waiting
+    if let inFlight, trigger == .screenActivation {
+      return try await finish(inFlight)
     }
 
     let requestID = UUID()
     let task = Task { try await self.checkAndRequest() }
-    inFlight = (id: requestID, task: task)
+    let request = (id: requestID, task: task)
+    inFlight = request
     latestAccess = .waiting
+    return try await finish(request)
+  }
+
+  private func finish(
+    _ request: (id: UUID, task: Task<HealthReadAccess, Error>)
+  ) async throws -> HealthReadAccess {
     do {
-      let result = try await task.value
-      guard inFlight?.id == requestID else {
+      let result = try await request.task.value
+      guard inFlight?.id == request.id else {
         return latestAccess
       }
       inFlight = nil
@@ -91,10 +98,14 @@ public actor HealthAuthorizationCoordinator {
       try Task.checkCancellation()
       return result
     } catch {
-      if inFlight?.id == requestID {
+      if inFlight?.id == request.id {
         inFlight = nil
+        throw error
       }
-      throw error
+      if Task.isCancelled {
+        throw CancellationError()
+      }
+      return latestAccess
     }
   }
 

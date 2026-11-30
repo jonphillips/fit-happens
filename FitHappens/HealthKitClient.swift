@@ -28,7 +28,7 @@ private actor HealthStore {
     self.store = store
     self.authorizationCoordinator = HealthAuthorizationCoordinator(
       requestStatus: {
-        healthLogger.debug("Checking Health authorization request status")
+        healthLogger.notice("Checking Health authorization request status")
         let status = try await Self.requestStatus(for: store)
         let result: HealthAuthorizationRequestStatus = switch status {
         case HKAuthorizationRequestStatus.shouldRequest: .shouldRequest
@@ -36,16 +36,16 @@ private actor HealthStore {
         case HKAuthorizationRequestStatus.unknown: .unknown
         @unknown default: .unknown
         }
-        healthLogger.debug(
+        healthLogger.notice(
           "Health authorization status: \(String(describing: result), privacy: .public)"
         )
         return result
       },
       requestAuthorization: {
-        healthLogger.debug("Health authorization request starting")
+        healthLogger.notice("Health authorization request starting")
         do {
           try await store.requestAuthorization(toShare: [], read: Self.readTypes)
-          healthLogger.debug("Health authorization request returned")
+          healthLogger.notice("Health authorization request returned")
         } catch {
           healthLogger.error(
             "Health authorization request threw: \(error.localizedDescription, privacy: .public)"
