@@ -53,6 +53,12 @@ completion, and the app would offer to mark the *following* workout done. An unl
 strength workout (a class, a session off-program) now counts as a strength day too. "What have I been
 doing" includes it, and the old "not both" only guarded against counting a day twice.
 
+*Amended 2026-11-30, Jon's call ([watch-workout-window](../efforts/watch-workout-window.md)):* no
+12-hour limit. A Watch workout done on a day Jon didn't open the app was never offered. A candidate
+now started after the latest of: the latest completion, the latest program revision's acceptance,
+and 14 days ago. The oldest candidate is offered first, so missed sessions complete in rotation
+order with their own dates, and the offer names the day when it wasn't today.
+
 ### D4 — Unknown access
 
 Health never says whether read access was denied. Every Health-backed element has an empty state

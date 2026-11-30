@@ -29,8 +29,8 @@ program.*
 - A prominent **Complete Workout**. It records a snapshot and advances the rotation.
 - The "Last done" line is the quick correction: tap it to change that workout's date ("I did it
   yesterday") or undo it (ADR-0003 D3).
-- When Apple Health has a strength workout that ended recently and isn't linked yet, the app offers
-  to mark the next workout done with that workout's time (ADR-0004). This makes the Watch session Jon
+- When Apple Health has a strength workout since the last completion that isn't linked yet, the app
+  offers to mark the next workout done with that workout's time (ADR-0004). This makes the Watch session Jon
   already starts the usual path to completion.
 - No toolbar.
 

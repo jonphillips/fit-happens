@@ -8,5 +8,6 @@ Off-arc briefs (defects, spin-offs), in queue order. Finished, parked, and retir
 | Brief | Implements | Status |
 | --- | --- | --- |
 | [chat-access-export-refresh-adoption.md](chat-access-export-refresh-adoption.md) | jon-platform ADR-0011 | Blocked |
-| [A Health request that never returns](health-access-pending.md) || Activity spins and Connect to Health is unreachable when the request never returns; show Activity at once, show a pending request, let Connect start a fresh one, and log each step.|
+| [health-access-pending.md](health-access-pending.md) | ADR-0004 D4 | Ready |
+| [watch-workout-window.md](watch-workout-window.md) | ADR-0004 D3 (amended 2026-11-30) | Ready, after health-access-pending |
 
