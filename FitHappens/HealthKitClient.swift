@@ -1,11 +1,16 @@
 import FitHappensCore
 import HealthKit
+import OSLog
+
+private let healthLogger = Logger(subsystem: "com.jonphillips.fithappens", category: "health")
 
 enum HealthKitClient {
   static var live: HealthClient {
     let store = HealthStore()
     return HealthClient(
-      requestReadAuthorization: { try await store.requestReadAuthorization() },
+      requestReadAuthorization: { trigger in
+        try await store.requestReadAuthorization(triggeredBy: trigger)
+      },
       strengthWorkouts: { start, end in try await store.strengthWorkouts(start: start, end: end) },
       walkingWorkouts: { start, end in try await store.walkingWorkouts(start: start, end: end) },
       latestBodyMass: { try await store.latestBodyMass() },
@@ -23,6 +28,7 @@ private actor HealthStore {
     self.store = store
     self.authorizationCoordinator = HealthAuthorizationCoordinator(
       requestStatus: {
+        healthLogger.debug("Checking Health authorization request status")
         let status = try await Self.requestStatus(for: store)
         let result: HealthAuthorizationRequestStatus = switch status {
         case HKAuthorizationRequestStatus.shouldRequest: .shouldRequest
@@ -30,10 +36,22 @@ private actor HealthStore {
         case HKAuthorizationRequestStatus.unknown: .unknown
         @unknown default: .unknown
         }
+        healthLogger.debug(
+          "Health authorization status: \(String(describing: result), privacy: .public)"
+        )
         return result
       },
       requestAuthorization: {
-        try await store.requestAuthorization(toShare: [], read: Self.readTypes)
+        healthLogger.debug("Health authorization request starting")
+        do {
+          try await store.requestAuthorization(toShare: [], read: Self.readTypes)
+          healthLogger.debug("Health authorization request returned")
+        } catch {
+          healthLogger.error(
+            "Health authorization request threw: \(error.localizedDescription, privacy: .public)"
+          )
+          throw error
+        }
       }
     )
   }
@@ -57,11 +75,13 @@ private actor HealthStore {
     return status
   }
 
-  func requestReadAuthorization() async throws -> HealthReadAccess {
+  func requestReadAuthorization(
+    triggeredBy trigger: HealthAuthorizationRequestTrigger
+  ) async throws -> HealthReadAccess {
     guard HKHealthStore.isHealthDataAvailable() else {
       return .failed("HealthKit isn’t available on this device.")
     }
-    return try await authorizationCoordinator.requestReadAccess()
+    return try await authorizationCoordinator.requestReadAccess(triggeredBy: trigger)
   }
 
   func strengthWorkouts(start: Date, end: Date) async throws -> [HealthWorkout] {

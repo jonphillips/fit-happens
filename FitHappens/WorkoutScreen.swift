@@ -93,6 +93,16 @@ struct HealthAccessSection: View {
       Section {
         Button("Connect to Health", systemImage: "heart.text.square", action: connect)
       }
+    case .waiting:
+      Section {
+        VStack(alignment: .leading, spacing: 8) {
+          Text("Waiting for Health…")
+            .font(.headline)
+          Text("If no Health prompt appears, restart your iPhone.")
+            .foregroundStyle(.secondary)
+          Button("Connect to Health", systemImage: "heart.text.square", action: connect)
+        }
+      }
     case let .failed(message):
       Section {
         VStack(alignment: .leading, spacing: 4) {

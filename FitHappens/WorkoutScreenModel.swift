@@ -55,16 +55,17 @@ final class WorkoutScreenModel {
   }
 
   func screenAppeared() async {
-    await loadHealth()
+    await loadHealth(trigger: .screenActivation)
   }
 
   func connectToHealthButtonTapped() async {
-    await loadHealth()
+    await loadHealth(trigger: .connectButton)
   }
 
-  private func loadHealth() async {
+  private func loadHealth(trigger: HealthAuthorizationRequestTrigger) async {
+    healthReadAccess = .waiting
     do {
-      let access = try await healthClient.requestReadAuthorization()
+      let access = try await healthClient.requestReadAuthorization(trigger)
       healthReadAccess = access
       guard access == .ready else {
         recentStrengthWorkouts = []

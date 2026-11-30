@@ -3,6 +3,19 @@ import Foundation
 import Testing
 
 struct ActivityProjectionTests {
+  @Test func localCompletionRemainsVisibleWithoutAHealthAnswer() {
+    let calendar = makeCalendar()
+    let now = makeDate(calendar, day: 18, hour: 12)
+    let completionDate = makeDate(calendar, day: 17, hour: 8)
+    let completion = Completion(id: UUID(), workoutKey: "A", completedAt: completionDate)
+
+    let day = ActivityProjection.calendarDays(
+      now: now, calendar: calendar, completions: [completion], strengthWorkouts: [], walkingWorkouts: []
+    )[22]
+
+    #expect(day.training == .strength)
+  }
+
   @Test func calendarHasFourLocaleWeeksAndCombinesWorkoutKinds() throws {
     let calendar = makeCalendar()
     let now = makeDate(calendar, day: 18, hour: 12)
