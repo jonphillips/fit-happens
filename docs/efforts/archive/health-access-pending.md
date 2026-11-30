@@ -5,7 +5,7 @@ Summary: A stuck healthd on Jon's iPhone queued the Health request and never ans
 
 ## Why
 
-On 2026-11-24, Jon installed build 38 (`dca3edfe`, [health-access](archive/health-access.md)) on
+On 2026-11-24, Jon installed build 38 (`dca3edfe`, [health-access](health-access.md)) on
 his iPhone, and Activity stayed on its spinner. Build 36 had shown no prompt either. Both fit one
 cause: `HKHealthStore.requestAuthorization` (or the status check before it) never returns on that
 phone. Build 36 had no way to show that. In build 38 it locks the screens:

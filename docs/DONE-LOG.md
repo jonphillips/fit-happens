@@ -3,6 +3,12 @@
 History, newest first. The PR that completes a dispatch adds its entry naming its branch
 (jon-platform ADR-0005 D5). No dispatch reads this file.
 
+## 2026-11-30 — Health authorization can wait (`effort/health-access-pending`)
+
+- **Result:** Activity remains usable while Health authorization is pending. A Connect tap starts a fresh request, screen activations share pending requests, and stale answers are ignored.
+- **Verification:** Ran against 198c860 (pushed to origin/effort/health-access-pending). Passed: xcodebuild -project FitHappens.xcodeproj -scheme FitHappens -destination generic/platform=iOS Simulator -skipMacroValidation -onlyUsePackageVersionsFromResolvedFile -derivedDataPath .build/DerivedData -clonedSourcePackagesDirPath .build/SourcePackages build; xcodebuild -resolvePackageDependencies -project FitHappens.xcodeproj -scheme FitHappens; swift test --package-path FitHappensInboxKit; swift test --package-path FitHappensMCP; swift test --package-path FitHappensCore; swiftlint lint --strict --quiet. Failed: none. All package test suites passed; SwiftLint passed; the iOS Simulator build passed.
+- **Owed:** health-access-pending's device gate, in [device-passes.md](device-passes.md).
+
 ## 2026-11-24 — Ask for Health access on every device (`effort/health-access`)
 
 - **Result:** Health access is checked on each activation from Next Workout and Activity. In-flight requests survive scene changes and are shared safely. Both screens can retry when HealthKit still needs an answer, show request or read failures, and explain where to check when access is ready but data is empty.
