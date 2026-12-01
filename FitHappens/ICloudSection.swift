@@ -283,10 +283,7 @@ private final class BackupFolderModel {
   func resolve() async {
     do {
       let backupConfiguration = FitHappensCloudSync.databaseBackupConfiguration
-      guard let container = try await client.containerURL(
-        backupConfiguration.sharedBackupLocation?.containerIdentifier
-          ?? backupConfiguration.cloudSync.containerIdentifier
-      ) else {
+      guard let container = try await client.containerURL(backupConfiguration.backupContainerIdentifier) else {
         directoryURL = nil
         return
       }
