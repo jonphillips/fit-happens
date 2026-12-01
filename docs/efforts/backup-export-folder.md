@@ -12,8 +12,8 @@ pointed only the importer there, because the `.fileExporter` in `ICloudSection.s
 
 On the gate for [shared-icloud-folder](archive/shared-icloud-folder.md) (2026-12-01), Jon tapped Back Up Now
 and saved. iOS opened the Save sheet in the last folder he'd used, the old `Fit Happens/Backups`, which the
-same build had just hidden. The file landed there. The next launch's one-time move carries it over, but every
-manual backup would go to a folder Jon can no longer see in Files.
+same build had just hidden. The file landed there (the architect has since moved it over), and every manual
+backup would go to a folder Jon can no longer see in Files.
 
 ## The work
 
@@ -28,11 +28,9 @@ device-only. Name it in the PR as unverified.
 
 ## Device gate (Jon, TestFlight build on the iPhone)
 
-1. Open Fit Happens. In Files, `jon-platform/Fit Happens/Backups` now also holds
-   `FitHappens-Backup-2026-12-01.sqlite`, the manual backup from the last gate, moved by this launch.
-2. Settings → iCloud → **Back Up Now**: the Save sheet opens in `jon-platform/Fit Happens/Backups`. Save.
-3. **Restore…** opens in the same folder, with the new file in it. Cancel.
-4. On the Mac, Finder's iCloud Drive shows **jon-platform** and no **Fit Happens**.
+1. Settings → iCloud → **Back Up Now**: the Save sheet opens in `jon-platform/Fit Happens/Backups`. Save.
+2. **Restore…** opens in the same folder, with the new file in it. Cancel.
+3. On the Mac, Finder's iCloud Drive shows **jon-platform** and no **Fit Happens**.
 
 ## Done when
 

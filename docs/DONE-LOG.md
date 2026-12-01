@@ -10,8 +10,9 @@ History, newest first. The PR that completes a dispatch adds its entry naming it
   the launch's automatic snapshot and the four older ones, moved from the old folder, and all five pass
   `PRAGMA integrity_check` with their 8 tables.
 - **Found:** Back Up Now's Save sheet opens in the last folder used, so Jon's manual backup
-  (`FitHappens-Backup-2026-12-01.sqlite`) was saved into the old folder, now hidden. Nothing is lost: the
-  next launch's move carries it over. The fix is dispatched as
+  (`FitHappens-Backup-2026-12-01.sqlite`) was saved into the old folder, now hidden. Nothing was lost: the
+  architect moved it into the new folder from the mini, where moving a file iCloud hasn't downloaded between
+  containers is a rename with no download, and it then read back intact. The fix is dispatched as
   [backup-export-folder.md](efforts/backup-export-folder.md), and its gate carries the two checks this pass
   didn't cover: Restore's starting folder and Finder on the Mac.
 - **Verification:** Jon's check on the iPhone; the architect's file and integrity checks on the mini.
