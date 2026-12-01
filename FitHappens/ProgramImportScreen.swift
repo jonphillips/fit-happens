@@ -1,4 +1,3 @@
-import CloudSyncKit
 import FitHappensCore
 import FitHappensInboxKit
 import SwiftUI
@@ -6,9 +5,6 @@ import SwiftUI
 struct ProgramImportScreen: View {
   @Environment(ChatInboxModel.self) private var chatInbox
   @State private var model = ProgramImportModel()
-  var exportModel: ChatAccessExportModel
-  var iCloudSyncModel: ICloudSyncModel
-  var automaticBackupModel: AutomaticBackupModel
 
   var body: some View {
     NavigationStack(path: $model.path) {
@@ -26,8 +22,6 @@ struct ProgramImportScreen: View {
       programSections
       pasteSection
       instructionsSection
-      chatAccessSection
-      ICloudSection(syncModel: iCloudSyncModel, automaticBackupModel: automaticBackupModel)
       revisionsSection
     }
   }
@@ -116,35 +110,6 @@ struct ProgramImportScreen: View {
     }
     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
       Button("Discard", role: .destructive) { Task { await chatInbox.discard(row) } }
-    }
-  }
-
-  private var chatAccessSection: some View {
-    Section {
-      Toggle("Chat Access", isOn: Binding(
-        get: { exportModel.isEnabled },
-        set: {
-          exportModel.enabledChanged($0)
-          chatInbox.enabledChanged($0)
-        }
-      ))
-      if exportModel.isEnabled {
-        Button("Refresh", systemImage: "arrow.clockwise") {
-          exportModel.refreshButtonTapped()
-        }
-        if let lastExport = exportModel.lastExport {
-          LabeledContent(
-            "Last export",
-            value: "\(lastExport.date.formatted(date: .abbreviated, time: .shortened)) · "
-              + "\(lastExport.size.formatted()) bytes"
-          )
-        }
-        if let exportStatus = exportModel.exportStatus {
-          Text(exportStatus).font(.footnote).foregroundStyle(.secondary)
-        }
-      }
-    } footer: {
-      Text("Chat Access writes a read-only program, history, walks, and body-weight export to iCloud Drive.")
     }
   }
 

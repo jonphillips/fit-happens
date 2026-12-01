@@ -100,7 +100,7 @@ struct ICloudSection: View {
         systemImage: "arrow.clockwise",
         description: Text([
           "The backup is restored. Close and reopen Fit Happens to use it.",
-          "You can undo this restore from Program after reopening. iCloud sync stays off until you turn it back on."
+          "You can undo this restore from Settings after reopening. iCloud sync stays off until you turn it back on."
         ].joined(separator: " "))
       )
       .interactiveDismissDisabled()

@@ -3,6 +3,12 @@
 History, newest first. The PR that completes a dispatch adds its entry naming its branch
 (jon-platform ADR-0005 D5). No dispatch reads this file.
 
+## 2026-12-01 — A Settings tab (`effort/settings-tab`)
+
+- **Result:** Moved Chat Access and iCloud controls into a new Settings tab after Program; removed those controls from Program and updated the restore guidance.
+- **Verification:** Ran against b458bc4 (NOT pushed: no upstream branch). Passed: xcodebuild -project FitHappens.xcodeproj -scheme FitHappens -destination generic/platform=iOS Simulator -skipMacroValidation -onlyUsePackageVersionsFromResolvedFile -derivedDataPath .build/DerivedData -clonedSourcePackagesDirPath .build/SourcePackages build; xcodebuild -resolvePackageDependencies -project FitHappens.xcodeproj -scheme FitHappens; swift test --package-path FitHappensInboxKit; swift test --package-path FitHappensMCP; swift test --package-path FitHappensCore; swiftlint lint --strict --quiet. Failed: none.
+- **Owed:** settings-tab's device gate, in [device-passes.md](device-passes.md).
+
 ## 2026-12-01 — Back Up Now saves into the jon-platform folder (`effort/back-up-now-saves-into-the-jon-p`)
 
 - **Result:** Back Up Now resolves the backup folder before presenting the Save sheet, which opens in jon-platform/Fit Happens/Backups.

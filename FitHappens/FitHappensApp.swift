@@ -61,13 +61,16 @@ private struct FitHappensScene: View {
         ActivityScreen(isActive: selectedTab == .activity)
       }
       Tab("Program", systemImage: "doc.text", value: AppTab.program) {
-        ProgramImportScreen(
+        ProgramImportScreen()
+      }
+      .badge(chatInbox.readyCount)
+      Tab("Settings", systemImage: "gear", value: AppTab.settings) {
+        SettingsScreen(
           exportModel: chatAccessModel,
           iCloudSyncModel: iCloudSyncModel,
           automaticBackupModel: automaticBackupModel
         )
       }
-      .badge(chatInbox.readyCount)
     }
     .environment(chatInbox)
     .environment(correctionsModel)
@@ -98,4 +101,5 @@ enum AppTab: Hashable {
   case workout
   case activity
   case program
+  case settings
 }
