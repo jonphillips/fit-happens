@@ -3,6 +3,12 @@
 History, newest first. The PR that completes a dispatch adds its entry naming its branch
 (jon-platform ADR-0005 D5). No dispatch reads this file.
 
+## 2026-12-01 — Backups move under iCloud Drive's jon-platform folder (`effort/backups-move-under-icloud-drive`)
+
+- **Result:** Fit Happens now stores backups in jon-platform/Fit Happens/Backups, migrates old backups when absent at the destination, and unpublishes its per-app iCloud Drive folder while retaining its private CloudKit container for sync and MCP.
+- **Verification:** Ran against 592f3e4 (pushed to origin/effort/backups-move-under-icloud-drive). Passed: xcodebuild -project FitHappens.xcodeproj -scheme FitHappens -destination generic/platform=iOS Simulator -skipMacroValidation -onlyUsePackageVersionsFromResolvedFile -derivedDataPath .build/DerivedData -clonedSourcePackagesDirPath .build/SourcePackages build; xcodebuild -resolvePackageDependencies -project FitHappens.xcodeproj -scheme FitHappens; swift test --package-path FitHappensInboxKit; swift test --package-path FitHappensMCP; swift test --package-path FitHappensCore; swiftlint lint --strict --quiet. Failed: none. CloudKit and Files placement, migration on device, and unpublishing remain for the device gate.
+- **Owed:** shared-icloud-folder Dispatch 1 (S1 in jon-platform, then S2 here)'s device gate, in [device-passes.md](device-passes.md).
+
 ## 2026-11-30 — Offer a Watch workout until it's linked (`effort/watch-workout-window`)
 
 - **Result:** Watch workout offers now cover the 14-day window after the latest completion and program revision, step through eligible workouts oldest first, and name their day. Declined IDs are pruned after workouts leave the window.

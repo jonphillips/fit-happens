@@ -23,6 +23,7 @@ public enum FitHappensCloudSync {
     declaredSchemaVersion: FitHappensDatabaseMigrations.schemaVersion,
     lastPreRestoreDefaultsKey: "FitHappensDatabaseBackupLastPreRestorePath",
     cloudSync: configuration,
+    sharedBackupLocation: .platform(folderName: "Fit Happens"),
     liveStoreURL: { try FitHappensDatabaseStorage.liveDatabaseURL() },
     migrate: { try FitHappensDatabaseMigrations.migrateRestoreCandidate(at: $0) }
   )

@@ -282,13 +282,12 @@ private final class BackupFolderModel {
 
   func resolve() async {
     do {
-      guard let container = try await client.containerURL(
-        FitHappensCloudSync.configuration.containerIdentifier
-      ) else {
+      let backupConfiguration = FitHappensCloudSync.databaseBackupConfiguration
+      guard let container = try await client.containerURL(backupConfiguration.backupContainerIdentifier) else {
         directoryURL = nil
         return
       }
-      let folder = container.appendingPathComponent("Documents/Backups", isDirectory: true)
+      let folder = backupConfiguration.backupDirectory(in: container)
       try await client.createDirectory(folder)
       directoryURL = folder
     } catch {

@@ -5,7 +5,7 @@
 backups there once. Fit Happens adopts it first and stops publishing its own container, so the *Fit Happens*
 folder leaves the top of iCloud Drive. No schema, sync, or sharing change.
 
-**Implements:** jon-platform [ADR-0013](../../../jon-platform/docs/adr/0013-one-jon-platform-folder-in-icloud-drive.md)
+**Implements:** jon-platform [ADR-0013](../../../../jon-platform/docs/adr/0013-one-jon-platform-folder-in-icloud-drive.md)
 Rollout step 1 (D1, D2, D3, D4), which amends ADR-0008 D3. Read the ADR first; this brief doesn't restate it.
 Starts after jon-platform #224 (the ADR) merges.
 
