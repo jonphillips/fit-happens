@@ -3,6 +3,19 @@
 History, newest first. The PR that completes a dispatch adds its entry naming its branch
 (jon-platform ADR-0005 D5). No dispatch reads this file.
 
+## 2026-12-01 — Device pass: shared-icloud-folder Dispatch 1 (`plan/backup-export-folder`)
+
+- **Result:** Jon passed the gate on the TestFlight build of a48fa36. The top-level *Fit Happens* folder left
+  iCloud Drive on the iPhone. The architect checked from the mini: `jon-platform/Fit Happens/Backups` holds
+  the launch's automatic snapshot and the four older ones, moved from the old folder, and all five pass
+  `PRAGMA integrity_check` with their 8 tables.
+- **Found:** Back Up Now's Save sheet opens in the last folder used, so Jon's manual backup
+  (`FitHappens-Backup-2026-12-01.sqlite`) was saved into the old folder, now hidden. Nothing is lost: the
+  next launch's move carries it over. The fix is dispatched as
+  [backup-export-folder.md](efforts/backup-export-folder.md), and its gate carries the two checks this pass
+  didn't cover: Restore's starting folder and Finder on the Mac.
+- **Verification:** Jon's check on the iPhone; the architect's file and integrity checks on the mini.
+
 ## 2026-12-01 — Backups move under iCloud Drive's jon-platform folder (`effort/backups-move-under-icloud-drive`)
 
 - **Result:** Fit Happens now stores backups in jon-platform/Fit Happens/Backups, migrates old backups when absent at the destination, and unpublishes its per-app iCloud Drive folder while retaining its private CloudKit container for sync and MCP.
