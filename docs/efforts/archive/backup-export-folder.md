@@ -4,13 +4,13 @@
 manual backup lands beside the automatic ones instead of in whatever folder iOS last used. One modifier, no
 schema, sync, or backup-format change.
 
-**Implements:** jon-platform [ADR-0013](../../../jon-platform/docs/adr/0013-one-jon-platform-folder-in-icloud-drive.md)
+**Implements:** jon-platform [ADR-0013](../../../../jon-platform/docs/adr/0013-one-jon-platform-folder-in-icloud-drive.md)
 D4 ("the manual export and the restore importer start in the same folder"). The shared-icloud-folder brief
 pointed only the importer there, because the `.fileExporter` in `ICloudSection.swift` takes no folder.
 
 ## Why
 
-On the gate for [shared-icloud-folder](archive/shared-icloud-folder.md) (2026-12-01), Jon tapped Back Up Now
+On the gate for [shared-icloud-folder](shared-icloud-folder.md) (2026-12-01), Jon tapped Back Up Now
 and saved. iOS opened the Save sheet in the last folder he'd used, the old `Fit Happens/Backups`, which the
 same build had just hidden. The file landed there (the architect has since moved it over), and every manual
 backup would go to a folder Jon can no longer see in Files.

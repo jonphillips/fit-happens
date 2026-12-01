@@ -3,6 +3,12 @@
 History, newest first. The PR that completes a dispatch adds its entry naming its branch
 (jon-platform ADR-0005 D5). No dispatch reads this file.
 
+## 2026-12-01 — Back Up Now saves into the jon-platform folder (`effort/back-up-now-saves-into-the-jon-p`)
+
+- **Result:** Back Up Now resolves the backup folder before presenting the Save sheet, which opens in jon-platform/Fit Happens/Backups.
+- **Verification:** Ran against 1647b61 (NOT pushed: no upstream branch). Passed: xcodebuild -project FitHappens.xcodeproj -scheme FitHappens -destination generic/platform=iOS Simulator -skipMacroValidation -onlyUsePackageVersionsFromResolvedFile -derivedDataPath .build/DerivedData -clonedSourcePackagesDirPath .build/SourcePackages build; xcodebuild -resolvePackageDependencies -project FitHappens.xcodeproj -scheme FitHappens; swift test --package-path FitHappensInboxKit; swift test --package-path FitHappensMCP; swift test --package-path FitHappensCore; swiftlint lint --strict --quiet. Failed: none.
+- **Owed:** backup-export-folder Dispatch 1's device gate, in [device-passes.md](device-passes.md).
+
 ## 2026-12-01 — Device pass: shared-icloud-folder Dispatch 1 (`plan/backup-export-folder`)
 
 - **Result:** Jon passed the gate on the TestFlight build of a48fa36. The top-level *Fit Happens* folder left
@@ -13,7 +19,7 @@ History, newest first. The PR that completes a dispatch adds its entry naming it
   (`FitHappens-Backup-2026-12-01.sqlite`) was saved into the old folder, now hidden. Nothing was lost: the
   architect moved it into the new folder from the mini, where moving a file iCloud hasn't downloaded between
   containers is a rename with no download, and it then read back intact. The fix is dispatched as
-  [backup-export-folder.md](efforts/backup-export-folder.md), and its gate carries the two checks this pass
+  [backup-export-folder.md](efforts/archive/backup-export-folder.md), and its gate carries the two checks this pass
   didn't cover. Jon then confirmed Restore works from the new folder. On his Mac, Finder still shows
   *Fit Happens*, holding only an empty `Backups` folder; ADR-0013 expects an empty leftover at worst, and he
   can delete it.
