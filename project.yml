@@ -42,11 +42,13 @@ targets:
         aps-environment: development
         com.apple.developer.icloud-container-identifiers:
           - iCloud.com.jonphillips.fithappens
+          - iCloud.com.jonphillips.platform
         com.apple.developer.icloud-services:
           - CloudKit
           - CloudDocuments
         com.apple.developer.ubiquity-container-identifiers:
           - iCloud.com.jonphillips.fithappens
+          - iCloud.com.jonphillips.platform
         com.apple.developer.healthkit: true
     info:
       path: FitHappens/Info.plist
@@ -60,8 +62,12 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         NSUbiquitousContainers:
           iCloud.com.jonphillips.fithappens:
-            NSUbiquitousContainerIsDocumentScopePublic: true
+            NSUbiquitousContainerIsDocumentScopePublic: false
             NSUbiquitousContainerName: Fit Happens
+            NSUbiquitousContainerSupportedFolderLevels: Any
+          iCloud.com.jonphillips.platform:
+            NSUbiquitousContainerIsDocumentScopePublic: true
+            NSUbiquitousContainerName: jon-platform
             NSUbiquitousContainerSupportedFolderLevels: Any
         NSHealthShareUsageDescription: Fit Happens reads your workouts, walking distance, and body weight to show recent activity and link Watch workouts to your program.
         NSHealthUpdateUsageDescription: Fit Happens doesn't write to Health. It only reads your workouts, walking distance, and body weight.
