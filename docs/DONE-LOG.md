@@ -3,6 +3,13 @@
 History, newest first. The PR that completes a dispatch adds its entry naming its branch
 (jon-platform ADR-0005 D5). No dispatch reads this file.
 
+## 2026-12-01 — Device passes: testflight-renewal, health-access, health-access-pending, watch-workout-window, backup-export-folder Dispatch 1 (`plan/device-passes-2026-12-01`)
+
+- **Result:** Jon passed all five owed gates, on the TestFlight build of bb3a209 (#49). Back Up Now's Save
+  sheet now opens in `jon-platform/Fit Happens/Backups`, and the saved file shows up in Restore… there.
+- **Verification:** Jon's checks on the iPhone and the Mac, per each gate in
+  [device-passes.md](device-passes.md) as it stood at bb3a209.
+
 ## 2026-12-01 — A Settings tab (`effort/settings-tab`)
 
 - **Result:** Moved Chat Access and iCloud controls into a new Settings tab after Program; removed those controls from Program and updated the restore guidance.
