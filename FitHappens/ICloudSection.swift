@@ -63,6 +63,7 @@ struct ICloudSection: View {
       onCompletion: backupExportCompleted,
       onCancellation: clearPreparedBackup
     )
+    .fileDialogDefaultDirectory(backupFolder.directoryURL)
     .sheet(isPresented: $isPresentingBackupImporter) {
       BackupFileImporter(startingDirectory: backupFolder.directoryURL, onPick: backupRestoreSelected)
         .ignoresSafeArea()
@@ -160,6 +161,7 @@ struct ICloudSection: View {
   }
 
   private func prepareBackupForExport() async {
+    await backupFolder.resolve()
     guard let snapshot = await backupExport.prepareBackupForExport() else {
       return
     }
