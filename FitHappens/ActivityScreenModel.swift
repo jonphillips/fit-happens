@@ -20,6 +20,7 @@ final class ActivityScreenModel {
   private(set) var strengthWorkouts: [HealthWorkout] = []
   private(set) var walkingWorkouts: [HealthWalkingWorkout] = []
   private(set) var latestBodyMass: HealthBodyMass?
+  private(set) var activeCaloriesSamples: [HealthActiveCalories] = []
   private(set) var healthReadAccess: HealthReadAccess?
   private(set) var hasLoaded = false
   var hasHealthActivity: Bool { !strengthWorkouts.isEmpty || !walkingWorkouts.isEmpty }
@@ -47,7 +48,18 @@ final class ActivityScreenModel {
   func calendarDays(calendar: Calendar) -> [ActivityDay] {
     ActivityProjection.calendarDays(
       now: date.now, calendar: calendar, completions: completions,
-      strengthWorkouts: strengthWorkouts, walkingWorkouts: walkingWorkouts
+      strengthWorkouts: strengthWorkouts, walkingWorkouts: walkingWorkouts, activeCalories: activeCaloriesSamples
+    )
+  }
+
+  func activeCaloriesDays(calendar: Calendar) -> [ActiveCaloriesDay] {
+    ActivityProjection.activeCaloriesDays(now: date.now, calendar: calendar, activeCalories: activeCaloriesSamples)
+  }
+
+  func weeklySummary(calendar: Calendar) -> ActivityWeeklySummary? {
+    ActivityProjection.weeklySummary(
+      now: date.now, calendar: calendar, completions: completions, strengthWorkouts: strengthWorkouts,
+      walkingWorkouts: walkingWorkouts, activeCalories: activeCaloriesSamples
     )
   }
 
@@ -79,7 +91,8 @@ final class ActivityScreenModel {
 
     let now = date.now
     guard let currentWeek = calendar.dateInterval(of: .weekOfYear, for: now),
-          let start = calendar.date(byAdding: .weekOfYear, value: -3, to: currentWeek.start)
+          let firstCalendarDay = calendar.date(byAdding: .weekOfYear, value: -3, to: currentWeek.start),
+          let activityStart = calendar.date(byAdding: .day, value: -6, to: firstCalendarDay)
     else {
       hasLoaded = true
       return
@@ -91,12 +104,14 @@ final class ActivityScreenModel {
         clearHealthData()
         return
       }
-      async let strength = healthClient.strengthWorkouts(start, date.now)
-      async let walking = healthClient.walkingWorkouts(start, date.now)
+      async let strength = healthClient.strengthWorkouts(firstCalendarDay, date.now)
+      async let walking = healthClient.walkingWorkouts(firstCalendarDay, date.now)
       async let bodyMass = healthClient.latestBodyMass()
+      async let calories = healthClient.activeCalories(activityStart, date.now, calendar)
       strengthWorkouts = try await strength
       walkingWorkouts = try await walking
       latestBodyMass = try await bodyMass
+      activeCaloriesSamples = try await calories
     } catch is CancellationError {
       return
     } catch {
@@ -109,5 +124,6 @@ final class ActivityScreenModel {
     strengthWorkouts = []
     walkingWorkouts = []
     latestBodyMass = nil
+    activeCaloriesSamples = []
   }
 }

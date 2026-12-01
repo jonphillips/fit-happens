@@ -82,6 +82,61 @@ struct ActivityProjectionTests {
     #expect(day.walkingMiles == nil)
   }
 
+  @Test func activeCaloriesBucketsUseBriefEdgesAndTreatZeroAsUntinted() {
+    #expect(ActivityProjection.activeCaloriesBucket(nil) == 0)
+    #expect(ActivityProjection.activeCaloriesBucket(0) == 0)
+    #expect(ActivityProjection.activeCaloriesBucket(249) == 1)
+    #expect(ActivityProjection.activeCaloriesBucket(250) == 2)
+    #expect(ActivityProjection.activeCaloriesBucket(750) == 4)
+  }
+
+  @Test func activeCaloriesAverageSkipsGapsAndRequiresFourObservedDays() throws {
+    let calendar = makeCalendar()
+    let now = makeDate(calendar, day: 18, hour: 12)
+    let values = [12: 100.0, 13: 200.0, 15: 300.0, 18: 400.0].map { day, calories in
+      HealthActiveCalories(date: makeDate(calendar, day: day, hour: 8), calories: calories)
+    }
+    let days = ActivityProjection.activeCaloriesDays(now: now, calendar: calendar, activeCalories: values)
+    let target = try #require(days.first { calendar.component(.day, from: $0.date) == 18 })
+    let sparse = try #require(days.first { calendar.component(.day, from: $0.date) == 14 })
+
+    #expect(target.sevenDayAverage == 250)
+    #expect(sparse.sevenDayAverage == nil)
+  }
+
+  @Test func weeklySummaryComparesTheSameDaysAndHandlesSundayAndMissingPriorWeek() throws {
+    var calendar = makeCalendar()
+    calendar.firstWeekday = 1
+    let tuesday = makeDate(calendar, day: 24, hour: 12)
+    let calories = [
+      HealthActiveCalories(date: makeDate(calendar, day: 15, hour: 8), calories: 100),
+      HealthActiveCalories(date: makeDate(calendar, day: 16, hour: 8), calories: 200),
+      HealthActiveCalories(date: makeDate(calendar, day: 17, hour: 8), calories: 300),
+      HealthActiveCalories(date: makeDate(calendar, day: 22, hour: 8), calories: 200),
+      HealthActiveCalories(date: makeDate(calendar, day: 23, hour: 8), calories: 300),
+      HealthActiveCalories(date: makeDate(calendar, day: 24, hour: 8), calories: 400)
+    ]
+    let summary = try #require(ActivityProjection.weeklySummary(
+      now: tuesday, calendar: calendar, completions: [], strengthWorkouts: [], walkingWorkouts: [],
+      activeCalories: calories
+    ))
+    #expect(summary.activeCalories == 900)
+    #expect(summary.calorieChangePercent == 50)
+
+    let sunday = try #require(ActivityProjection.weeklySummary(
+      now: makeDate(calendar, day: 22, hour: 12), calendar: calendar, completions: [], strengthWorkouts: [],
+      walkingWorkouts: [], activeCalories: calories
+    ))
+    #expect(sunday.activeCalories == 200)
+    #expect(sunday.calorieChangePercent == 100)
+
+    let noPriorWeek = try #require(ActivityProjection.weeklySummary(
+      now: tuesday, calendar: calendar, completions: [], strengthWorkouts: [], walkingWorkouts: [],
+      activeCalories: Array(calories.suffix(3))
+    ))
+    #expect(noPriorWeek.calorieChangePercent == nil)
+  }
+
   @Test func progressionUsesLatestSnapshotAtLeastNinetyDaysOldIncludingSyncedExerciseRows() throws {
     let calendar = makeCalendar()
     let now = makeDate(calendar, day: 19, hour: 12)

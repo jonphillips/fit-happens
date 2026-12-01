@@ -11,15 +11,47 @@ public struct ActivityDay: Equatable, Identifiable, Sendable {
   public var date: Date
   public var training: Training
   public var walkingMiles: Double?
+  public var activeCalories: Double?
   public var isFuture: Bool
 
   public var id: Date { date }
 
-  public init(date: Date, training: Training, walkingMiles: Double?, isFuture: Bool = false) {
+  public init(
+    date: Date, training: Training, walkingMiles: Double?, activeCalories: Double? = nil, isFuture: Bool = false
+  ) {
     self.date = date
     self.training = training
     self.walkingMiles = walkingMiles
+    self.activeCalories = activeCalories
     self.isFuture = isFuture
+  }
+}
+
+public struct ActiveCaloriesDay: Equatable, Identifiable, Sendable {
+  public var date: Date
+  public var calories: Double?
+  public var sevenDayAverage: Double?
+
+  public var id: Date { date }
+
+  public init(date: Date, calories: Double?, sevenDayAverage: Double?) {
+    self.date = date
+    self.calories = calories
+    self.sevenDayAverage = sevenDayAverage
+  }
+}
+
+public struct ActivityWeeklySummary: Equatable, Sendable {
+  public var activeCalories: Double
+  public var strengthSessions: Int
+  public var walkingMiles: Double
+  public var calorieChangePercent: Int?
+
+  public init(activeCalories: Double, strengthSessions: Int, walkingMiles: Double, calorieChangePercent: Int?) {
+    self.activeCalories = activeCalories
+    self.strengthSessions = strengthSessions
+    self.walkingMiles = walkingMiles
+    self.calorieChangePercent = calorieChangePercent
   }
 }
 
@@ -51,6 +83,12 @@ public enum ActivityProjection {
 
   // M2 S3 defines a four-week display; each calendar week has seven days.
   private static let calendarDayCount = 4 * 7
+  // Six prior days complete the first displayed day's trailing seven-day window.
+  private static let averageLookbackDays = 6
+  // At least four observed days keep a sparse window from presenting a misleading average.
+  private static let averageMinimumSampleCount = 4
+  // These brief-defined edges map Jon's expected daily range into four sequential color steps.
+  private static let calorieBucketEdges = [250.0, 500.0, 750.0]
   // The international mile is exactly 1,609.344 meters.
   private static let metersPerMile = 1_609.344
   // M2 S3 compares against the most recent snapshot at least 90 days old.
@@ -58,7 +96,8 @@ public enum ActivityProjection {
 
   public static func calendarDays(
     now: Date, calendar: Calendar, completions: [Completion],
-    strengthWorkouts: [HealthWorkout], walkingWorkouts: [HealthWalkingWorkout]
+    strengthWorkouts: [HealthWorkout], walkingWorkouts: [HealthWalkingWorkout],
+    activeCalories: [HealthActiveCalories] = []
   ) -> [ActivityDay] {
     guard let currentWeek = calendar.dateInterval(of: .weekOfYear, for: now),
           let firstDay = calendar.date(byAdding: .weekOfYear, value: -3, to: currentWeek.start)
@@ -88,8 +127,93 @@ public enum ActivityProjection {
       case (false, true): .walking
       case (true, true): .both
       }
-      return ActivityDay(date: day, training: training, walkingMiles: miles, isFuture: isFuture)
+      let calories = isFuture ? nil : activeCalories.first { calendar.isDate($0.date, inSameDayAs: day) }?.calories
+      return ActivityDay(
+        date: day, training: training, walkingMiles: miles, activeCalories: calories, isFuture: isFuture
+      )
     }
+  }
+
+  public static func activeCaloriesBucket(_ calories: Double?) -> Int {
+    guard let calories, calories > 0 else {
+      return 0
+    }
+    return 1 + calorieBucketEdges.filter { calories >= $0 }.count
+  }
+
+  public static func activeCaloriesDays(
+    now: Date, calendar: Calendar, activeCalories: [HealthActiveCalories]
+  ) -> [ActiveCaloriesDay] {
+    guard let currentWeek = calendar.dateInterval(of: .weekOfYear, for: now),
+          let firstCalendarDay = calendar.date(byAdding: .weekOfYear, value: -3, to: currentWeek.start),
+          let firstDay = calendar.date(byAdding: .day, value: -averageLookbackDays, to: firstCalendarDay)
+    else {
+      return []
+    }
+    let valuesByDay = Dictionary(
+      activeCalories.map { (calendar.startOfDay(for: $0.date), $0.calories) },
+      uniquingKeysWith: { _, latest in latest }
+    )
+    return (0..<(calendarDayCount + averageLookbackDays)).compactMap { offset in
+      guard let day = calendar.date(byAdding: .day, value: offset, to: firstDay) else {
+        return nil
+      }
+      let isFuture = day > calendar.startOfDay(for: now)
+      let calories = isFuture ? nil : valuesByDay[day]
+      let window = (0...averageLookbackDays).compactMap { trailingOffset -> Double? in
+        guard let date = calendar.date(byAdding: .day, value: -trailingOffset, to: day) else {
+          return nil
+        }
+        return valuesByDay[date]
+      }
+      let average = window.count >= averageMinimumSampleCount ? window.reduce(0, +) / Double(window.count) : nil
+      guard offset >= averageLookbackDays else {
+        return nil
+      }
+      return ActiveCaloriesDay(date: day, calories: calories, sevenDayAverage: isFuture ? nil : average)
+    }
+  }
+
+  public static func weeklySummary(
+    now: Date, calendar: Calendar, completions: [Completion], strengthWorkouts: [HealthWorkout],
+    walkingWorkouts: [HealthWalkingWorkout], activeCalories: [HealthActiveCalories]
+  ) -> ActivityWeeklySummary? {
+    guard let week = calendar.dateInterval(of: .weekOfYear, for: now) else {
+      return nil
+    }
+    let today = calendar.startOfDay(for: now)
+    let elapsedDays = calendar.dateComponents([.day], from: week.start, to: today).day ?? 0
+    guard let currentEnd = calendar.date(byAdding: .day, value: elapsedDays + 1, to: week.start),
+          let previousStart = calendar.date(byAdding: .weekOfYear, value: -1, to: week.start),
+          let previousEnd = calendar.date(byAdding: .day, value: elapsedDays + 1, to: previousStart)
+    else {
+      return nil
+    }
+
+    func inRange(_ date: Date, _ start: Date, _ end: Date) -> Bool { date >= start && date < end }
+    let currentCalories = activeCalories.filter { inRange($0.date, week.start, currentEnd) }
+    let previousCalories = activeCalories.filter { inRange($0.date, previousStart, previousEnd) }
+    let currentCompletions = completions.filter { inRange($0.completedAt, week.start, currentEnd) }
+    let currentCompletionIDs = Set(currentCompletions.compactMap(\.healthWorkoutID))
+    let currentStrength = currentCompletions.count
+      + strengthWorkouts.filter {
+        inRange($0.start, week.start, currentEnd) && !currentCompletionIDs.contains($0.id)
+      }.count
+    let currentMiles = walkingWorkouts.compactMap { workout -> Double? in
+      guard inRange(workout.start, week.start, currentEnd) else {
+        return nil
+      }
+      return workout.distanceMeters.map { $0 / metersPerMile }
+    }.reduce(0, +)
+    let previousTotal = previousCalories.reduce(0) { $0 + $1.calories }
+    let currentTotal = currentCalories.reduce(0) { $0 + $1.calories }
+    let change: Int? = previousCalories.isEmpty || previousTotal == 0
+      ? nil
+      : Int(((currentTotal - previousTotal) / previousTotal * 100).rounded())
+    return ActivityWeeklySummary(
+      activeCalories: currentTotal, strengthSessions: currentStrength,
+      walkingMiles: currentMiles, calorieChangePercent: change
+    )
   }
 
   public static func orderedWeightedExercises(program: CurrentProgram, exercises: [Exercise]) -> [Exercise] {

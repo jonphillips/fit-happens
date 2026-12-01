@@ -1,6 +1,5 @@
-# Next Up — The Activity calendar shows effort: active calories each day
+# Next Up — nothing dispatched
 
-**Slices:** effort `active-calories`
-**Briefs:** [docs/efforts/active-calories.md](efforts/active-calories.md)
-**Done when:** per the brief
+Nothing dispatched.
+
 **Owed:** see [device-passes.md](device-passes.md)

@@ -37,6 +37,16 @@ public struct HealthBodyMass: Equatable, Sendable {
   }
 }
 
+public struct HealthActiveCalories: Equatable, Sendable {
+  public var date: Date
+  public var calories: Double
+
+  public init(date: Date, calories: Double) {
+    self.date = date
+    self.calories = calories
+  }
+}
+
 public enum HealthReadAccess: Equatable, Sendable {
   case ready
   case needsRequest
@@ -138,19 +148,24 @@ public struct HealthClient: Sendable {
   public var walkingWorkouts: @Sendable (Date, Date) async throws -> [HealthWalkingWorkout]
   public var latestBodyMass: @Sendable () async throws -> HealthBodyMass?
   public var bodyMassSamples: @Sendable (Date, Date) async throws -> [HealthBodyMass]
+  public var activeCalories: @Sendable (Date, Date, Calendar) async throws -> [HealthActiveCalories]
 
   public init(
     requestReadAuthorization: @escaping @Sendable (HealthAuthorizationRequestTrigger) async throws -> HealthReadAccess,
     strengthWorkouts: @escaping @Sendable (Date, Date) async throws -> [HealthWorkout],
     walkingWorkouts: @escaping @Sendable (Date, Date) async throws -> [HealthWalkingWorkout],
     latestBodyMass: @escaping @Sendable () async throws -> HealthBodyMass?,
-    bodyMassSamples: @escaping @Sendable (Date, Date) async throws -> [HealthBodyMass]
+    bodyMassSamples: @escaping @Sendable (Date, Date) async throws -> [HealthBodyMass],
+    activeCalories: @escaping @Sendable (Date, Date, Calendar) async throws -> [HealthActiveCalories] = {
+      _, _, _ in []
+    }
   ) {
     self.requestReadAuthorization = requestReadAuthorization
     self.strengthWorkouts = strengthWorkouts
     self.walkingWorkouts = walkingWorkouts
     self.latestBodyMass = latestBodyMass
     self.bodyMassSamples = bodyMassSamples
+    self.activeCalories = activeCalories
   }
 
   public static let unimplemented = Self(
@@ -166,7 +181,8 @@ public struct HealthClient: Sendable {
     strengthWorkouts: { _, _ in [] },
     walkingWorkouts: { _, _ in [] },
     latestBodyMass: { nil },
-    bodyMassSamples: { _, _ in [] }
+    bodyMassSamples: { _, _ in [] },
+    activeCalories: { _, _, _ in [] }
   )
 
   public static let test = Self(
@@ -174,7 +190,8 @@ public struct HealthClient: Sendable {
     strengthWorkouts: { _, _ in [] },
     walkingWorkouts: { _, _ in [] },
     latestBodyMass: { nil },
-    bodyMassSamples: { _, _ in [] }
+    bodyMassSamples: { _, _ in [] },
+    activeCalories: { _, _, _ in [] }
   )
 }
 

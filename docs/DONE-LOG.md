@@ -3,6 +3,12 @@
 History, newest first. The PR that completes a dispatch adds its entry naming its branch
 (jon-platform ADR-0005 D5). No dispatch reads this file.
 
+## 2026-12-01 — Active calories in Activity (`effort/active-calories`)
+
+- **Result:** Activity now reads daily active calories from Health, tints the four-week calendar, plots daily totals with a seven-day average, and compares this week with the same days last week.
+- **Verification:** Ran against e0eafa4 (NOT pushed: no upstream branch). Passed: swiftlint lint --strict --quiet; swift test --package-path FitHappensMCP. Failed: none. Health authorization, Move calorie values, and light and dark appearance remain for Jon to verify on device.
+- **Owed:** active-calories's device gate, in [device-passes.md](device-passes.md).
+
 ## 2026-12-01 — Device passes: testflight-renewal, health-access, health-access-pending, watch-workout-window, backup-export-folder Dispatch 1 (`plan/device-passes-2026-12-01`)
 
 - **Result:** Jon passed all five owed gates, on the TestFlight build of bb3a209 (#49). Back Up Now's Save
