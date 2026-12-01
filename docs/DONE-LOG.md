@@ -14,7 +14,9 @@ History, newest first. The PR that completes a dispatch adds its entry naming it
   architect moved it into the new folder from the mini, where moving a file iCloud hasn't downloaded between
   containers is a rename with no download, and it then read back intact. The fix is dispatched as
   [backup-export-folder.md](efforts/backup-export-folder.md), and its gate carries the two checks this pass
-  didn't cover: Restore's starting folder and Finder on the Mac.
+  didn't cover. Jon then confirmed Restore works from the new folder. On his Mac, Finder still shows
+  *Fit Happens*, holding only an empty `Backups` folder; ADR-0013 expects an empty leftover at worst, and he
+  can delete it.
 - **Verification:** Jon's check on the iPhone; the architect's file and integrity checks on the mini.
 
 ## 2026-12-01 — Backups move under iCloud Drive's jon-platform folder (`effort/backups-move-under-icloud-drive`)

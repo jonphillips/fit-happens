@@ -30,7 +30,8 @@ device-only. Name it in the PR as unverified.
 
 1. Settings → iCloud → **Back Up Now**: the Save sheet opens in `jon-platform/Fit Happens/Backups`. Save.
 2. **Restore…** opens in the same folder, with the new file in it. Cancel.
-3. On the Mac, Finder's iCloud Drive shows **jon-platform** and no **Fit Happens**.
+3. On the Mac, Finder's iCloud Drive shows **jon-platform**, and **Fit Happens** hasn't come back since Jon
+   deleted the empty leftover.
 
 ## Done when
 
