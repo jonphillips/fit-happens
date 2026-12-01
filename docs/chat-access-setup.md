@@ -1,7 +1,7 @@
 # Chat access setup
 
 Fit Happens exposes its program, workout history, and Apple Health activity to a chat-host Mac through
-the `fithappens-mcp` helper. The app writes the export only while **Program → Chat Access** is on.
+the `fithappens-mcp` helper. The app writes the export only while **Settings → Chat Access** is on.
 
 ## Fit Happens values
 

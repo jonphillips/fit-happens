@@ -43,11 +43,11 @@ private actor ExportStore {
     let file: ChatAccessExportFile
     do { file = try await reader!.readLatest() }
     catch ChatAccessExportReaderError.noExport {
-      throw ToolError("No export yet. Open Fit Happens and tap Refresh in Program → Chat Access.")
+      throw ToolError("No export yet. Open Fit Happens and tap Refresh in Settings → Chat Access.")
     } catch ChatAccessExportReaderError.materializationTimedOut {
       throw ToolError("The Fit Happens export is still downloading from iCloud. Try again in a minute.")
     } catch {
-      throw ToolError("The Fit Happens export could not be read. Open the app and tap Refresh in Program → Chat Access.")
+      throw ToolError("The Fit Happens export could not be read. Open the app and tap Refresh in Settings → Chat Access.")
     }
     let value: FitHappensChatExport
     do { value = try FitHappensChatExport.decode(file.data) }
