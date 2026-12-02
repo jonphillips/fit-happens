@@ -51,6 +51,9 @@ left out until they're missed.
 
 - The whole current program, every workout in rotation order with the next one marked: each
   exercise's name, prescription, and working weight. View-only.
+- The interval walk, when the program has one (*added 2026-12-02*): warm-up, rounds of fast and easy
+  minutes, and cool-down, with **Send to Watch**. The Watch's Workout app runs it; Fit Happens only
+  hands it over (ADR-0004 D6). It grows the way weights do, through a chat's proposal.
 - Below it, the ways the program changes: proposals from chat, paste, Chat Access, the instructions
   for ChatGPT, and accepted revisions. Waiting proposals badge the tab.
 
@@ -81,7 +84,7 @@ Health comes before chat access (Jon, 2026-11-16): it pays off every day.
 ## Non-goals
 
 Don't build: set-by-set logging; an in-app program designer; an exercise database, videos, or
-search; timers or rest periods; a Watch app (revisit only if starting the workout on the Watch
+search; timers or rest periods (the interval walk's timing is the Watch Workout app's); a Watch app (revisit only if starting the workout on the Watch
 becomes a nuisance, see ADR-0004); social or gamification; AI inside the app or automated progression
 advice; goals, reminders, or notifications; an analytics engine; any server or proxy; a custom store
 of Health data; writing strength workouts to Health.

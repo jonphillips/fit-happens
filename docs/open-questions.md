@@ -13,6 +13,9 @@ Seeded 2026-11-15.
 
 - Whether macOS 27 can write to the user's Health store (ADR-0005 Open).
 - The exact HealthKit authorization set the workout-statistics distance needs (ADR-0004 D1).
+- Whether a walk run from the WorkoutKit custom workout can be told apart in Health (its intervals as
+  workout activities, or its name). If so, Activity could mark interval-walk days. Answered by the
+  interval-walk Dispatch 2 gate, step 5.
 
 ## Small follow-ups
 

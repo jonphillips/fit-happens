@@ -58,6 +58,12 @@ progression advice. The rest of D1 holds:
 - The ramp is stored as JSON text in its column, since nothing queries it (jon-platform
   `persistence-and-sync.md`). The column is additive, so the CloudKit schema gains one field.
 
+*Amended 2026-12-02, Jon's call ([interval-walk](../efforts/interval-walk.md)):* **the program may carry an
+interval walk.** A new current-program table, `intervalWalks` (name, warm-up minutes, fast minutes, easy
+minutes, rounds, cool-down minutes, notes), holds at most one row. The walk sits beside the rotation, not in it:
+it's never next, never completed by tap, and never snapshotted. The Watch records it as an ordinary walk
+(ADR-0004 D6). Its plan is written out by one Core resolver, like a ramp.
+
 ### D2 — The contract
 
 A versioned block with a `HandoffContractMarker` (LLMHandoffKit), using the marker line
@@ -93,6 +99,11 @@ and notes. Rules:
   change, written in relative form ("10 @ −20 · 8 @ −10 · 6 @ top"), since the same proposal may move
   the weight. `get_program` gives a ramped item both its `ramp` and the written-out prescription, so a
   chat that echoes the program back keeps the ramp (ADR-0006 D3).
+- *Amended 2026-12-02:* **the contract may carry `intervalWalk`** (D1), a top-level object with `name`,
+  `fastMinutes`, `easyMinutes`, and `rounds`, plus optional `warmupMinutes`, `cooldownMinutes`, and `notes`.
+  Minutes are finite and above 0, and rounds are 1 to 20. Like the rest of the contract it's the whole truth: a
+  proposal without it removes the walk, which is why `get_program` carries it (ADR-0006 D3). The field is
+  additive, so the marker stays `v1`, and a stored contract without it still means what it meant.
 - **A key that disappears retires the exercise.** It stays in history and is never deleted.
 - Workouts and `workoutItems` are current-program rows. Apply deletes a workout or item that the
   accepted contract removes; completion snapshots and `programRevisions` remain independent.
@@ -113,6 +124,9 @@ the same review.
 *Amended 2026-11-19, with ADR-0006:* the review also lists increment, load-label, and notes changes
 for known keys. Apply already overwrote them, so a review could say "No exercise changes" while a
 lift's step changed. That matters more once a chat stages proposals Jon didn't type.
+
+*Amended 2026-12-02:* the review also shows the interval walk added, removed, or changed field by field, and
+Apply writes it in the same transaction.
 
 ### D4 — Two ways in, one decoder
 

@@ -22,6 +22,10 @@ which reverses a non-goal and would be the biggest piece of the app. Jon chose l
 - **Write:** body mass only, for the scale (ADR-0005), requested when the scale arrives, not before.
 - Nothing else: no sleep, HRV, VO₂ max, energy, or rings.
 
+*Amended 2026-12-02, recording Jon's 2026-12-01 call ([active-calories](../efforts/archive/active-calories.md)):*
+active energy is read too, summed per day for the Activity calendar's tint and chart. It shipped in #52
+without this line.
+
 ### D2 — Queries
 
 - **Walks:** workouts of activity type `.walking` in the window. Distance comes from each workout's
@@ -69,3 +73,16 @@ Health.
 
 Writing strength workouts to Health: the Watch already does that. A Watch app: revisit only if
 starting the session on the Watch becomes a nuisance in practice.
+
+### D6 — The interval walk is handed to the Watch, not run by the app
+
+*Added 2026-12-02, Jon's call ([interval-walk](../efforts/interval-walk.md)).* The program's interval walk
+(ADR-0002) reaches the Watch through WorkoutKit: the app builds a custom walking workout and presents
+WorkoutKit's preview, and Jon adds it to the Workout app. Apple's app times the intervals, sounds the changes,
+records the walk in Health, and credits the rings. The app starts nothing, times nothing, and writes nothing to
+Health, so D5 stands. The walk comes back as an ordinary walking workout under D2.
+
+Considered and rejected: a Watch app of our own (D5); running the session on the iPhone, which iOS 26
+allows, but then the tones come from a phone in a pocket, Watch heart rate and ring credit are uncertain, and
+the app becomes a workout timer (PRODUCT.md non-goals); and `WorkoutScheduler`, which ties a workout to a date,
+while Jon walks when it suits him.
