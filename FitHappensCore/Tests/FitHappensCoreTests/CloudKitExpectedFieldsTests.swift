@@ -4,12 +4,12 @@ import SQLiteData
 import Testing
 
 struct CloudKitExpectedFieldsTests {
-  @Test func expectedFieldsExactlyCoverTheSixSyncedTablesAfterEveryMigration() throws {
+  @Test func expectedFieldsExactlyCoverTheSevenSyncedTablesAfterEveryMigration() throws {
     let database = try DatabaseQueue()
     defer { try? database.close() }
     try FitHappensDatabaseMigrations.makeMigrator().migrate(database)
     let syncedTables = [
-      "exercises", "workouts", "workoutItems", "programRevisions", "completions", "completionItems"
+      "exercises", "workouts", "workoutItems", "intervalWalks", "programRevisions", "completions", "completionItems"
     ]
     let fieldsFromMigrations = try database.read { connection in
       try syncedTables.reduce(into: Set<String>()) { fields, table in

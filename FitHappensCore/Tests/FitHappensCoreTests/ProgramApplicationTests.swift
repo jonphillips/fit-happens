@@ -4,6 +4,50 @@ import SQLiteData
 import Testing
 
 struct ProgramApplicationTests {
+  @Test func intervalWalkInsertsUpdatesInPlaceDeletesAndConvergesDuplicates() throws {
+    let database = try makeDatabase()
+    let firstPlan = IntervalWalkPlan(
+      name: "Interval walk", warmupMinutes: 5, fastMinutes: 3, easyMinutes: 3,
+      rounds: 5, cooldownMinutes: 5, notes: "steady"
+    )
+    let firstText = try programText([ProgramWorkout(key: "A", items: [
+      ProgramExercise(key: "lift", name: "Lift", prescription: "3 × 5", loadKind: .weight, startingWeight: 10)
+    ])], intervalWalk: firstPlan)
+    _ = try ProgramApplication.apply(programText: firstText, to: database)
+    let original = try #require(try database.read { try IntervalWalk.all.fetchAll($0).first })
+    #expect(try database.read(CurrentProgramQuery.fetch).intervalWalk == firstPlan)
+
+    let updatedPlan = IntervalWalkPlan(
+      name: "Interval walk", warmupMinutes: 5, fastMinutes: 4, easyMinutes: 3,
+      rounds: 6, cooldownMinutes: 5, notes: "steady"
+    )
+    let updateText = try programText([ProgramWorkout(key: "A", items: [
+      ProgramExercise(key: "lift", name: "Lift", prescription: "3 × 5", loadKind: .weight)
+    ])], intervalWalk: updatedPlan)
+    let changes = try ProgramApplication.apply(programText: updateText, to: database)
+    #expect(changes.intervalWalkChange == .changed([
+      .value(field: "Fast", oldValue: "3 min", newValue: "4 min"),
+      .value(field: "Rounds", oldValue: "5", newValue: "6")
+    ]))
+    #expect(try database.read { try IntervalWalk.all.fetchAll($0).first?.id } == original.id)
+
+    try database.write { connection in
+      let duplicate = IntervalWalk(id: UUID(uuidString: "00000000-0000-0000-0000-000000000001")!, plan: firstPlan)
+      try IntervalWalk.insert { IntervalWalk.Draft(duplicate) }.execute(connection)
+    }
+    _ = try ProgramApplication.apply(programText: updateText, to: database)
+    let canonical = try database.read { try IntervalWalk.all.fetchAll($0) }
+    #expect(canonical.count == 1)
+    #expect(canonical.first?.plan == updatedPlan)
+
+    let removalText = try programText([ProgramWorkout(key: "A", items: [
+      ProgramExercise(key: "lift", name: "Lift", prescription: "3 × 5", loadKind: .weight)
+    ])])
+    let removal = try ProgramApplication.apply(programText: removalText, to: database)
+    #expect(removal.intervalWalkChange == .removed(updatedPlan))
+    #expect(try database.read { try IntervalWalk.all.fetchAll($0).isEmpty })
+  }
+
   @Test func rampPersistsResolvesSnapshotsAndCanBeRestoredOrRemoved() throws {
     let database = try makeDatabase()
     let ramp = [
@@ -311,7 +355,7 @@ private func replacementText() throws -> String {
   ])
 }
 
-private func programText(_ workouts: [ProgramWorkout]) throws -> String {
-  let data = try JSONEncoder().encode(ProgramContract(workouts: workouts))
+private func programText(_ workouts: [ProgramWorkout], intervalWalk: IntervalWalkPlan? = nil) throws -> String {
+  let data = try JSONEncoder().encode(ProgramContract(workouts: workouts, intervalWalk: intervalWalk))
   return "\(ProgramContractMarker.identifier)\n\(String(decoding: data, as: UTF8.self))"
 }

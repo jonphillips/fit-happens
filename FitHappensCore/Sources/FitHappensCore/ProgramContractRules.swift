@@ -38,6 +38,12 @@ public enum ProgramContractRules {
   finite offsets at or below 0, and at least one offset of 0. The working weight is the top step; the
   app displays each step as working weight plus offset. For example: "ramp": [{"reps":"10","offset":-20},
   {"reps":"8","offset":-10}, {"reps":"6","offset":0}]. Omit prescription with ramp; if included, it is ignored.
+  The program may also include an intervalWalk beside workouts: {"name":"Interval walk",
+  "warmupMinutes":5,"fastMinutes":3,"easyMinutes":3,"rounds":5,"cooldownMinutes":5,
+  "notes":"Fast = somewhat hard."}. Name, fastMinutes, easyMinutes, and rounds are required.
+  Warm-up, cool-down, and notes are optional; omit warm-up or cool-down for none. Minutes must be finite
+  and greater than 0 (fractions are allowed); rounds must be a whole number from 1 to 20. A proposal
+  without intervalWalk removes it. Keep it when echoing get_program.
   """
 }
 
@@ -69,11 +75,12 @@ public enum ProgramErrorMessage {
         "Bodyweight exercise \(key) must omit newWeight and startingWeight."
       case let .newWeightOnLoadKindChange(key):
         "Exercise \(key) must use startingWeight instead of newWeight when changing load kind."
-      case let .rampTooShort(key): "Exercise \(key) needs at least two ramp steps."
-      case let .emptyRampReps(key): "Every ramp step for exercise \(key) needs reps."
-      case let .invalidRampOffset(key): "Ramp offsets for exercise \(key) must be finite and at or below 0."
-      case let .rampMissingTop(key): "Ramp for exercise \(key) needs a step with offset 0."
-      case let .rampOnBodyweight(key): "Bodyweight exercise \(key) must omit ramp."
+      case .rampTooShort, .emptyRampReps, .invalidRampOffset, .rampMissingTop, .rampOnBodyweight:
+        rampMessage(for: error)
+      case .emptyIntervalWalkName, .invalidIntervalWalkWarmupMinutes,
+           .invalidIntervalWalkFastMinutes, .invalidIntervalWalkEasyMinutes,
+           .invalidIntervalWalkRounds, .invalidIntervalWalkCooldownMinutes:
+        intervalWalkMessage(for: error)
       }
     case let error as CurrentProgramQueryError:
       switch error {
@@ -89,6 +96,29 @@ public enum ProgramErrorMessage {
       }
     default:
       "The program could not be reviewed. \(error.localizedDescription)"
+    }
+  }
+
+  private static func intervalWalkMessage(for error: ProgramContractError) -> String {
+    switch error {
+    case .emptyIntervalWalkName: "Interval walk needs a non-empty name."
+    case .invalidIntervalWalkWarmupMinutes: "Interval walk warmupMinutes must be finite and greater than 0."
+    case .invalidIntervalWalkFastMinutes: "Interval walk fastMinutes must be finite and greater than 0."
+    case .invalidIntervalWalkEasyMinutes: "Interval walk easyMinutes must be finite and greater than 0."
+    case .invalidIntervalWalkRounds: "Interval walk rounds must be a whole number from 1 to 20."
+    case .invalidIntervalWalkCooldownMinutes: "Interval walk cooldownMinutes must be finite and greater than 0."
+    default: "The interval walk is invalid."
+    }
+  }
+
+  private static func rampMessage(for error: ProgramContractError) -> String {
+    switch error {
+    case let .rampTooShort(key): "Exercise \(key) needs at least two ramp steps."
+    case let .emptyRampReps(key): "Every ramp step for exercise \(key) needs reps."
+    case let .invalidRampOffset(key): "Ramp offsets for exercise \(key) must be finite and at or below 0."
+    case let .rampMissingTop(key): "Ramp for exercise \(key) needs a step with offset 0."
+    case let .rampOnBodyweight(key): "Bodyweight exercise \(key) must omit ramp."
+    default: "The ramp is invalid."
     }
   }
 }

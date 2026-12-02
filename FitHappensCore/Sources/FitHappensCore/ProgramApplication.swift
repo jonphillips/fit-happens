@@ -134,6 +134,7 @@ public enum ProgramApplication {
     let workoutIDs = try upsertWorkouts(contract, existing: existing.workoutsByKey, in: database)
     let desiredItems = desiredWorkoutItems(contract, exerciseIDs: exerciseIDs, workoutIDs: workoutIDs)
     try reconcileWorkoutItems(desiredItems, existing: existing, in: database)
+    try IntervalWalkApplication.reconcile(contract.intervalWalk, in: database)
     try deleteRemovedWorkouts(contract, existing: existing.workouts, in: database)
     try insertRevision(programText, acceptedAt: acceptedAt, in: database)
     return changes

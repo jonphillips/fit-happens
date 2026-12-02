@@ -94,6 +94,104 @@ struct StagedProgramTests {
   """
 }
 
+struct IntervalWalkContractTests {
+  @Test func intervalWalkDecodesFullMinimalAndAbsentAndOmitsAbsentOptionals() throws {
+    let full = try ProgramContractDecoder.decode("""
+    {
+      "workouts": [{"key":"A","items":[
+        {"key":"lift","name":"Lift","prescription":"3 × 5","loadKind":"weight","startingWeight":10}
+      ]}],
+      "intervalWalk": {"name":"Interval walk","warmupMinutes":5,"fastMinutes":3,"easyMinutes":3,
+        "rounds":5,"cooldownMinutes":5,"notes":"Fast = somewhat hard."}
+    }
+    """).contract
+    #expect(full.intervalWalk == IntervalWalkPlan(
+      name: "Interval walk", warmupMinutes: 5, fastMinutes: 3, easyMinutes: 3,
+      rounds: 5, cooldownMinutes: 5, notes: "Fast = somewhat hard."
+    ))
+
+    let minimal = try ProgramContractDecoder.decode("""
+    {
+      "workouts": [{"key":"A","items":[
+        {"key":"lift","name":"Lift","prescription":"3 × 5","loadKind":"weight","startingWeight":10}
+      ]}],
+      "intervalWalk": {"name":"Short","fastMinutes":1.5,"easyMinutes":2,"rounds":1}
+    }
+    """).contract
+    #expect(minimal.intervalWalk?.warmupMinutes == nil)
+    #expect(minimal.intervalWalk?.cooldownMinutes == nil)
+    #expect(minimal.intervalWalk?.notes == nil)
+    #expect(try ProgramContractDecoder.decode("""
+      {"workouts": [{"key":"A","items":[
+        {"key":"lift","name":"Lift","prescription":"3 × 5","loadKind":"weight","startingWeight":10}
+      ]}]}
+      """).contract.intervalWalk == nil)
+    let encoded = String(decoding: try JSONEncoder().encode(minimal), as: UTF8.self)
+    #expect(!encoded.contains("warmupMinutes"))
+    #expect(!encoded.contains("cooldownMinutes"))
+    #expect(!encoded.contains("notes"))
+  }
+
+  @Test func intervalWalkValidationNamesEveryInvalidField() throws {
+    let base = ProgramContract(workouts: [ProgramWorkout(key: "A", items: [
+      ProgramExercise(key: "lift", name: "Lift", prescription: "3 × 5", loadKind: .weight, startingWeight: 10)
+    ])])
+    let cases: [(IntervalWalkPlan, ProgramContractError)] = [
+      (.init(name: " ", fastMinutes: 1, easyMinutes: 1, rounds: 1), .emptyIntervalWalkName),
+      (.init(name: "Walk", warmupMinutes: 0, fastMinutes: 1, easyMinutes: 1, rounds: 1),
+       .invalidIntervalWalkWarmupMinutes),
+      (.init(name: "Walk", fastMinutes: 0, easyMinutes: 1, rounds: 1), .invalidIntervalWalkFastMinutes),
+      (.init(name: "Walk", fastMinutes: 1, easyMinutes: -.infinity, rounds: 1), .invalidIntervalWalkEasyMinutes),
+      (.init(name: "Walk", fastMinutes: 1, easyMinutes: 1, rounds: 21), .invalidIntervalWalkRounds),
+      (.init(name: "Walk", fastMinutes: 1, easyMinutes: 1, rounds: 1, cooldownMinutes: -1),
+       .invalidIntervalWalkCooldownMinutes)
+    ]
+    for (walk, expected) in cases {
+      var contract = base
+      contract.intervalWalk = walk
+      #expect(throws: expected) { try ProgramContractDecoder.validateShape(contract) }
+    }
+    var lowRounds = base
+    lowRounds.intervalWalk = .init(name: "Walk", fastMinutes: 1, easyMinutes: 1, rounds: 0)
+    #expect(throws: ProgramContractError.invalidIntervalWalkRounds) {
+      try ProgramContractDecoder.validateShape(lowRounds)
+    }
+  }
+
+}
+
+struct IntervalWalkChangeTests {
+  @Test func addedRemovedAndUnchangedWalksHaveDistinctChanges() {
+    let plan = IntervalWalkPlan(
+      name: "Interval walk", warmupMinutes: 5, fastMinutes: 3, easyMinutes: 3,
+      rounds: 5, cooldownMinutes: 5, notes: "steady"
+    )
+    #expect(IntervalWalkChanges.make(nil, plan) == .added(plan))
+    #expect(IntervalWalkChanges.make(plan, nil) == .removed(plan))
+    #expect(IntervalWalkChanges.make(plan, plan) == nil)
+  }
+
+  @Test func changedWalkListsEveryFieldWithUnitsAndNotesAsOneChange() throws {
+    let old = IntervalWalkPlan(
+      name: "Interval walk", warmupMinutes: 5, fastMinutes: 3, easyMinutes: 3,
+      rounds: 5, cooldownMinutes: 5, notes: "old note"
+    )
+    let new = IntervalWalkPlan(
+      name: "Outdoor intervals", warmupMinutes: 6, fastMinutes: 4, easyMinutes: 2,
+      rounds: 6, cooldownMinutes: 7, notes: "new note"
+    )
+    #expect(IntervalWalkChanges.make(old, new) == .changed([
+      .value(field: "Name", oldValue: "Interval walk", newValue: "Outdoor intervals"),
+      .value(field: "Warm-up", oldValue: "5 min", newValue: "6 min"),
+      .value(field: "Fast", oldValue: "3 min", newValue: "4 min"),
+      .value(field: "Easy", oldValue: "3 min", newValue: "2 min"),
+      .value(field: "Rounds", oldValue: "5", newValue: "6"),
+      .value(field: "Cool-down", oldValue: "5 min", newValue: "7 min"),
+      .notes
+    ]))
+  }
+}
+
 struct ProgramContractTests {
   @Test func reportsWeightAndDetailChangesWithDefaultResolved() throws {
     let current = CurrentProgram(

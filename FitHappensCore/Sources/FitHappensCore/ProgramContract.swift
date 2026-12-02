@@ -3,9 +3,50 @@ import LLMHandoffKit
 
 public struct ProgramContract: Codable, Equatable, Sendable {
   public var workouts: [ProgramWorkout]
+  public var intervalWalk: IntervalWalkPlan?
 
-  public init(workouts: [ProgramWorkout]) {
+  public init(workouts: [ProgramWorkout], intervalWalk: IntervalWalkPlan? = nil) {
     self.workouts = workouts
+    self.intervalWalk = intervalWalk
+  }
+
+  private enum CodingKeys: String, CodingKey {
+    case workouts, intervalWalk
+  }
+
+  public init(from decoder: Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    workouts = try container.decode([ProgramWorkout].self, forKey: .workouts)
+    intervalWalk = try container.decodeIfPresent(IntervalWalkPlan.self, forKey: .intervalWalk)
+  }
+
+  public func encode(to encoder: Encoder) throws {
+    var container = encoder.container(keyedBy: CodingKeys.self)
+    try container.encode(workouts, forKey: .workouts)
+    try container.encodeIfPresent(intervalWalk, forKey: .intervalWalk)
+  }
+}
+
+public struct IntervalWalkPlan: Codable, Equatable, Sendable {
+  public var name: String
+  public var warmupMinutes: Double?
+  public var fastMinutes: Double
+  public var easyMinutes: Double
+  public var rounds: Int
+  public var cooldownMinutes: Double?
+  public var notes: String?
+
+  public init(
+    name: String, warmupMinutes: Double? = nil, fastMinutes: Double, easyMinutes: Double,
+    rounds: Int, cooldownMinutes: Double? = nil, notes: String? = nil
+  ) {
+    self.name = name
+    self.warmupMinutes = warmupMinutes
+    self.fastMinutes = fastMinutes
+    self.easyMinutes = easyMinutes
+    self.rounds = rounds
+    self.cooldownMinutes = cooldownMinutes
+    self.notes = notes
   }
 }
 
@@ -131,6 +172,12 @@ public enum ProgramContractError: Error, Equatable, Sendable {
   case invalidRampOffset(String)
   case rampMissingTop(String)
   case rampOnBodyweight(String)
+  case emptyIntervalWalkName
+  case invalidIntervalWalkWarmupMinutes
+  case invalidIntervalWalkFastMinutes
+  case invalidIntervalWalkEasyMinutes
+  case invalidIntervalWalkRounds
+  case invalidIntervalWalkCooldownMinutes
 }
 
 public enum ProgramContractDecoder {
@@ -215,6 +262,31 @@ public enum ProgramContractDecoder {
         }
         try validateRamp(item.ramp, for: item)
       }
+    }
+    try validateIntervalWalk(contract.intervalWalk)
+  }
+
+  private static func validateIntervalWalk(_ walk: IntervalWalkPlan?) throws {
+    guard let walk else {
+      return
+    }
+    guard !walk.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+      throw ProgramContractError.emptyIntervalWalkName
+    }
+    if let minutes = walk.warmupMinutes, !minutes.isFinite || minutes <= 0 {
+      throw ProgramContractError.invalidIntervalWalkWarmupMinutes
+    }
+    guard walk.fastMinutes.isFinite, walk.fastMinutes > 0 else {
+      throw ProgramContractError.invalidIntervalWalkFastMinutes
+    }
+    guard walk.easyMinutes.isFinite, walk.easyMinutes > 0 else {
+      throw ProgramContractError.invalidIntervalWalkEasyMinutes
+    }
+    guard (1...20).contains(walk.rounds) else {
+      throw ProgramContractError.invalidIntervalWalkRounds
+    }
+    if let minutes = walk.cooldownMinutes, !minutes.isFinite || minutes <= 0 {
+      throw ProgramContractError.invalidIntervalWalkCooldownMinutes
     }
   }
 
@@ -353,13 +425,16 @@ public struct CurrentProgram: Equatable, Sendable {
   /// Retired exercises are separate so they can be restored without being retired again.
   public var retiredExercises: [CurrentExercise]
   public var workouts: [CurrentWorkout]
+  public var intervalWalk: IntervalWalkPlan?
 
   public init(
-    exercises: [CurrentExercise], retiredExercises: [CurrentExercise] = [], workouts: [CurrentWorkout]
+    exercises: [CurrentExercise], retiredExercises: [CurrentExercise] = [], workouts: [CurrentWorkout],
+    intervalWalk: IntervalWalkPlan? = nil
   ) {
     self.exercises = exercises
     self.retiredExercises = retiredExercises
     self.workouts = workouts
+    self.intervalWalk = intervalWalk
   }
 }
 
@@ -447,6 +522,20 @@ public struct ProgramChangeSet: Equatable, Sendable {
   public var incrementChanges: [IncrementChange]
   public var loadLabelChanges: [OptionalTextChange]
   public var notesChanges: [OptionalTextChange]
+  public var intervalWalkChange: IntervalWalkChange?
+}
+
+public enum IntervalWalkChange: Equatable, Sendable {
+  case added(IntervalWalkPlan)
+  case removed(IntervalWalkPlan)
+  case changed([IntervalWalkFieldChange])
+}
+
+public enum IntervalWalkFieldChange: Equatable, Sendable {
+  /// A field shown as old → new, its values already written with their units.
+  case value(field: String, oldValue: String, newValue: String)
+  /// The notes changed; the review says so rather than printing both texts.
+  case notes
 }
 
 public enum ProgramChanges {
@@ -498,7 +587,8 @@ public enum ProgramChanges {
       ignoredNewWeights: exerciseChanges.ignoredNewWeights.sorted { $0.exerciseKey < $1.exerciseKey },
       incrementChanges: exerciseChanges.incrementChanges.sorted { $0.exerciseKey < $1.exerciseKey },
       loadLabelChanges: exerciseChanges.loadLabelChanges.sorted { $0.exerciseKey < $1.exerciseKey },
-      notesChanges: exerciseChanges.notesChanges.sorted { $0.exerciseKey < $1.exerciseKey }
+      notesChanges: exerciseChanges.notesChanges.sorted { $0.exerciseKey < $1.exerciseKey },
+      intervalWalkChange: IntervalWalkChanges.make(current.intervalWalk, proposal.intervalWalk)
     )
   }
 

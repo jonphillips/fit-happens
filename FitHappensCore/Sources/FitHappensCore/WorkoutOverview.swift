@@ -46,6 +46,7 @@ public struct ProgramOverview: Equatable, Sendable {
 
   public var workouts: [Workout]
   public var nextWorkoutKey: String
+  public var intervalWalk: IntervalWalkOverview?
 
   public static func make(program: CurrentProgram, latestCompletion: CompletionSummary?) -> Self? {
     guard let nextWorkoutKey = WorkoutRotation.nextWorkoutKey(
@@ -78,7 +79,10 @@ public struct ProgramOverview: Equatable, Sendable {
         }
       )
     }
-    return Self(workouts: workouts, nextWorkoutKey: nextWorkoutKey)
+    return Self(
+      workouts: workouts, nextWorkoutKey: nextWorkoutKey,
+      intervalWalk: program.intervalWalk.map(IntervalWalkOverview.make)
+    )
   }
 }
 

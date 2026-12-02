@@ -3,6 +3,12 @@
 History, newest first. The PR that completes a dispatch adds its entry naming its branch
 (jon-platform ADR-0005 D5). No dispatch reads this file.
 
+## 2026-12-02 — The program carries an interval walk · Dispatch 1 (`effort/the-program-carries-an-interval`)
+
+- **Result:** Added interval walks to the program contract, review and apply flow, synced storage, Program overview, and chat export.
+- **Verification:** Ran against 303aa61 (pushed to origin/effort/the-program-carries-an-interval). Passed: xcodebuild -project FitHappens.xcodeproj -scheme FitHappens -destination generic/platform=iOS Simulator -skipMacroValidation -onlyUsePackageVersionsFromResolvedFile -derivedDataPath .build/DerivedData -clonedSourcePackagesDirPath .build/SourcePackages build; xcodebuild -resolvePackageDependencies -project FitHappens.xcodeproj -scheme FitHappens; swift test --package-path FitHappensInboxKit; swift test --package-path FitHappensMCP; swift test --package-path FitHappensCore; swiftlint lint --strict --quiet. Failed: none. `scripts/check-drift.sh` passed: strict SwiftLint, 95 Core tests, 9 MCP tests, 1 inbox test, package resolution, and the iOS Simulator build.
+- **Owed:** interval-walk Dispatch 1's device gate, in [device-passes.md](device-passes.md).
+
 ## 2026-12-01 — Active calories in Activity (`effort/active-calories`)
 
 - **Result:** Activity now reads daily active calories from Health, tints the four-week calendar, plots daily totals with a seven-day average, and compares this week with the same days last week.

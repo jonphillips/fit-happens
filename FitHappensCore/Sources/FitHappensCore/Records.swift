@@ -97,6 +97,47 @@ public struct ProgramRevision: Identifiable, Equatable, Sendable {
 }
 
 @Table
+public struct IntervalWalk: Identifiable, Equatable, Sendable {
+  public let id: UUID
+  public var name: String
+  public var warmupMinutes: Double?
+  public var fastMinutes: Double
+  public var easyMinutes: Double
+  public var rounds: Int
+  public var cooldownMinutes: Double?
+  public var notes: String?
+
+  public init(
+    id: UUID, name: String, warmupMinutes: Double? = nil, fastMinutes: Double,
+    easyMinutes: Double, rounds: Int, cooldownMinutes: Double? = nil, notes: String? = nil
+  ) {
+    self.id = id
+    self.name = name
+    self.warmupMinutes = warmupMinutes
+    self.fastMinutes = fastMinutes
+    self.easyMinutes = easyMinutes
+    self.rounds = rounds
+    self.cooldownMinutes = cooldownMinutes
+    self.notes = notes
+  }
+
+  public var plan: IntervalWalkPlan {
+    IntervalWalkPlan(
+      name: name, warmupMinutes: warmupMinutes, fastMinutes: fastMinutes,
+      easyMinutes: easyMinutes, rounds: rounds, cooldownMinutes: cooldownMinutes, notes: notes
+    )
+  }
+
+  public init(id: UUID, plan: IntervalWalkPlan) {
+    self.init(
+      id: id, name: plan.name, warmupMinutes: plan.warmupMinutes, fastMinutes: plan.fastMinutes,
+      easyMinutes: plan.easyMinutes, rounds: plan.rounds, cooldownMinutes: plan.cooldownMinutes,
+      notes: plan.notes
+    )
+  }
+}
+
+@Table
 public struct Completion: Identifiable, Equatable, Sendable {
   public let id: UUID
   public var workoutKey: String

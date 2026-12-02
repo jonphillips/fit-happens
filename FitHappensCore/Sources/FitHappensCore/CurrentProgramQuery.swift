@@ -17,13 +17,15 @@ public enum CurrentProgramQuery {
     try make(
       exerciseRows: Exercise.all.fetchAll(database),
       workoutRows: Workout.all.fetchAll(database),
-      itemRows: WorkoutItem.all.fetchAll(database)
+      itemRows: WorkoutItem.all.fetchAll(database),
+      intervalWalkRows: IntervalWalk.all.fetchAll(database)
     )
   }
 
   /// Projects persisted rows into one canonical current program without writing to the database.
   public static func make(
-    exerciseRows: [Exercise], workoutRows: [Workout], itemRows: [WorkoutItem]
+    exerciseRows: [Exercise], workoutRows: [Workout], itemRows: [WorkoutItem],
+    intervalWalkRows: [IntervalWalk] = []
   ) throws -> CurrentProgram {
     let exercisesByKey = Dictionary(uniqueKeysWithValues: canonicalExerciseRows(exerciseRows).map { ($0.key, $0) })
     let exercises = exercisesByKey.values.sorted { $0.key < $1.key }
@@ -43,7 +45,10 @@ public enum CurrentProgramQuery {
       exercisesByID: exercisesByID,
       exerciseIDByRowID: exerciseIDByRowID
     )
-    return CurrentProgram(exercises: active, retiredExercises: retired, workouts: workouts)
+    let intervalWalk = intervalWalkRows.min { $0.id.uuidString < $1.id.uuidString }?.plan
+    return CurrentProgram(
+      exercises: active, retiredExercises: retired, workouts: workouts, intervalWalk: intervalWalk
+    )
   }
 
   /// The canonical row for each exercise key, used by projections that also need its stable ID.
