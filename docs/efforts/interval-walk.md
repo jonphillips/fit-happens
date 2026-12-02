@@ -146,7 +146,7 @@ than building it.
 ### Verification and done when
 
 `scripts/check-drift.sh` with the mapping tests. The preview and everything on the Watch is device-only; name it
-in the PR as unverified. Then closeout (ADR-0005 D16), which adds the gate below and leaves `NEXT_UP.md` empty.
+in the PR as unverified. Then closeout (ADR-0005 D16), which adds the gate below and advances `NEXT_UP.md` to the next brief in the queue.
 
 ### Device gate (Jon, TestFlight build on the iPhone, Watch on)
 
