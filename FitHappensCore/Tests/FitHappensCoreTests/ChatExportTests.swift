@@ -3,16 +3,11 @@ import Foundation
 import Testing
 
 struct ChatExportTests {
-  @Test func builderExportsProgramHistoryWalksAndLatestDailyWeights() throws {
+  @Test func builderExportsProgramRampAndIntervalWalk() throws {
     let day = Date(timeIntervalSince1970: 1_790_000_000)
-    var calendar = Calendar(identifier: .gregorian)
-    calendar.timeZone = TimeZone(secondsFromGMT: 0)!
-    let benchID = UUID()
-    let curlID = UUID()
-    let completionID = UUID()
-    let bench = Exercise(id: benchID, key: "bench", name: "Bench", loadKind: .weight, currentLoadPounds: 145)
+    let bench = Exercise(id: UUID(), key: "bench", name: "Bench", loadKind: .weight, currentLoadPounds: 145)
     let curl = Exercise(
-      id: curlID, key: "curl", name: "Curl", loadKind: .weight,
+      id: UUID(), key: "curl", name: "Curl", loadKind: .weight,
       currentLoadPounds: 20, isRetired: true
     )
     let program = CurrentProgram(
@@ -29,21 +24,9 @@ struct ChatExportTests {
         rounds: 5, cooldownMinutes: 5
       )
     )
-    let completion = Completion(id: completionID, workoutKey: "A", completedAt: day)
-    let item = CompletionItem(
-      id: UUID(), completionID: completionID, exerciseID: benchID, position: 0,
-      name: "Bench", prescription: "3 × 5", loadKind: .weight, loadPounds: 140
-    )
-    let mass = [
-      HealthBodyMass(pounds: 180, date: day),
-      HealthBodyMass(pounds: 179, date: day.addingTimeInterval(3600))
-    ]
     let export = FitHappensChatExportBuilder.make(
-      program: program, completions: [completion], completionItems: [item], exercises: [bench, curl],
-      walks: [HealthWalkingWorkout(
-        id: UUID(), start: day, end: day.addingTimeInterval(40 * 60), distanceMeters: nil
-      )],
-      bodyMass: mass, generatedAt: day.addingTimeInterval(7200), device: "iPhone", calendar: calendar
+      program: program, completions: [], completionItems: [], exercises: [bench, curl],
+      walks: [], bodyMass: [], generatedAt: day, device: "iPhone"
     )
     #expect(export.program.nextWorkoutKey == "A")
     #expect(export.program.exercises.first?.increment == 5)
@@ -51,9 +34,39 @@ struct ChatExportTests {
     #expect(export.program.workouts.first?.items.first?.prescription == "10 @ 125 · 8 @ 135 · 6 @ 145")
     #expect(export.program.workouts.first?.items.first?.ramp?.last?.offset == 0)
     #expect(try FitHappensChatExport.decode(export.encoded()) == export)
+    #expect(export.program.intervalWalk == program.intervalWalk)
+  }
+
+  @Test func builderExportsHistoryWalkMinutesAndLatestDailyWeight() throws {
+    let day = Date(timeIntervalSince1970: 1_790_000_000)
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+    let exerciseID = UUID()
+    let completionID = UUID()
+    let exercise = Exercise(id: exerciseID, key: "bench", name: "Bench", loadKind: .weight)
+    let completion = Completion(id: completionID, workoutKey: "A", completedAt: day)
+    let item = CompletionItem(
+      id: UUID(), completionID: completionID, exerciseID: exerciseID, position: 0,
+      name: "Bench", prescription: "3 × 5", loadKind: .weight, loadPounds: 140
+    )
+    let export = FitHappensChatExportBuilder.make(
+      program: CurrentProgram(exercises: [], workouts: [
+        CurrentWorkout(key: "A", exerciseKeys: [], prescriptions: [:])
+      ]),
+      completions: [completion], completionItems: [item], exercises: [exercise],
+      walks: [HealthWalkingWorkout(
+        id: UUID(), start: day, end: day.addingTimeInterval(40 * 60), distanceMeters: nil
+      )],
+      bodyMass: [
+        HealthBodyMass(pounds: 180, date: day), HealthBodyMass(pounds: 179, date: day.addingTimeInterval(3600))
+      ],
+      generatedAt: day.addingTimeInterval(7200), device: "iPhone", calendar: calendar
+    )
     #expect(export.completions.first?.items.first?.loadPounds == 140)
+    #expect(export.walks.first?.miles == nil)
+    #expect(export.walks.first?.minutes == 40)
     #expect(export.bodyMass.count == 1)
-    assertLatestExportedWeight(export)
+    #expect(export.bodyMass.first?.pounds == 179)
   }
 
   @Test func exportRoundTripsAndRejectsANewerVersion() throws {
@@ -126,11 +139,6 @@ struct ChatExportTests {
     #expect(export.program.lastCompletion?.date == yearAgo)
     #expect(export.program.nextWorkoutKey == "B")
   }
-}
-
-private func assertLatestExportedWeight(_ export: FitHappensChatExport) {
-  #expect(export.bodyMass.first?.pounds == 179)
-  #expect(export.walks.first?.miles == nil)
 }
 
 struct IntervalWalkExportTests {

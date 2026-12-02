@@ -533,8 +533,8 @@ public enum IntervalWalkChange: Equatable, Sendable {
 
 public struct IntervalWalkFieldChange: Equatable, Sendable {
   public var field: String
-  public var oldValue: String
-  public var newValue: String
+  public var oldValue: String?
+  public var newValue: String?
 }
 
 public enum ProgramChanges {

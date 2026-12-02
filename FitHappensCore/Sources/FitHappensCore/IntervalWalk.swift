@@ -54,31 +54,28 @@ public enum IntervalWalkChanges {
       }
     }
     add("Name", current.name, proposed.name)
-    add("Warm-up", current.warmupMinutes.map(IntervalWalkResolver.minuteText) ?? "none",
-        proposed.warmupMinutes.map(IntervalWalkResolver.minuteText) ?? "none")
-    add("Fast", IntervalWalkResolver.minuteText(current.fastMinutes),
-        IntervalWalkResolver.minuteText(proposed.fastMinutes))
-    add("Easy", IntervalWalkResolver.minuteText(current.easyMinutes),
-        IntervalWalkResolver.minuteText(proposed.easyMinutes))
+    add("Warm-up", current.warmupMinutes.map(minuteValue) ?? "none",
+        proposed.warmupMinutes.map(minuteValue) ?? "none")
+    add("Fast", minuteValue(current.fastMinutes), minuteValue(proposed.fastMinutes))
+    add("Easy", minuteValue(current.easyMinutes), minuteValue(proposed.easyMinutes))
     add("Rounds", String(current.rounds), String(proposed.rounds))
-    add("Cool-down", current.cooldownMinutes.map(IntervalWalkResolver.minuteText) ?? "none",
-        proposed.cooldownMinutes.map(IntervalWalkResolver.minuteText) ?? "none")
-    add("Notes", current.notes ?? "none", proposed.notes ?? "none")
+    add("Cool-down", current.cooldownMinutes.map(minuteValue) ?? "none",
+        proposed.cooldownMinutes.map(minuteValue) ?? "none")
+    if current.notes != proposed.notes {
+      changes.append(.init(field: "Notes", oldValue: nil, newValue: nil))
+    }
     if changes.isEmpty {
       return nil
     }
     return .changed(changes)
   }
+
+  private static func minuteValue(_ minutes: Double) -> String {
+    "\(IntervalWalkResolver.minuteText(minutes)) min"
+  }
 }
 
 public enum IntervalWalkApplication {
-  public static func convergeDuplicates(in database: Database) throws {
-    let rows = try IntervalWalk.all.fetchAll(database).sorted { $0.id.uuidString < $1.id.uuidString }
-    for duplicate in rows.dropFirst() {
-      try IntervalWalk.find(duplicate.id).delete().execute(database)
-    }
-  }
-
   public static func reconcile(_ plan: IntervalWalkPlan?, in database: Database) throws {
     let rows = try IntervalWalk.all.fetchAll(database).sorted { $0.id.uuidString < $1.id.uuidString }
     guard let plan else {

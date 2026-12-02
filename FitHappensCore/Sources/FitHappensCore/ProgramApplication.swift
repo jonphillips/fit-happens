@@ -79,8 +79,6 @@ public enum ProgramApplication {
       workoutWinners[row.key].map { (row.id, $0.id) }
     })
 
-    try IntervalWalkApplication.convergeDuplicates(in: database)
-
     let existingItems = try WorkoutItem.all.fetchAll(database)
     let itemGroups = Dictionary(grouping: existingItems) { item in
       ItemIdentity(

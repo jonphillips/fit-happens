@@ -160,6 +160,38 @@ struct IntervalWalkContractTests {
 
 }
 
+struct IntervalWalkChangeTests {
+  @Test func addedRemovedAndUnchangedWalksHaveDistinctChanges() {
+    let plan = IntervalWalkPlan(
+      name: "Interval walk", warmupMinutes: 5, fastMinutes: 3, easyMinutes: 3,
+      rounds: 5, cooldownMinutes: 5, notes: "steady"
+    )
+    #expect(IntervalWalkChanges.make(nil, plan) == .added(plan))
+    #expect(IntervalWalkChanges.make(plan, nil) == .removed(plan))
+    #expect(IntervalWalkChanges.make(plan, plan) == nil)
+  }
+
+  @Test func changedWalkListsEveryFieldWithUnitsAndKeepsNotesPrivate() throws {
+    let old = IntervalWalkPlan(
+      name: "Interval walk", warmupMinutes: 5, fastMinutes: 3, easyMinutes: 3,
+      rounds: 5, cooldownMinutes: 5, notes: "old note"
+    )
+    let new = IntervalWalkPlan(
+      name: "Outdoor intervals", warmupMinutes: 6, fastMinutes: 4, easyMinutes: 2,
+      rounds: 6, cooldownMinutes: 7, notes: "new note"
+    )
+    #expect(IntervalWalkChanges.make(old, new) == .changed([
+      .init(field: "Name", oldValue: "Interval walk", newValue: "Outdoor intervals"),
+      .init(field: "Warm-up", oldValue: "5 min", newValue: "6 min"),
+      .init(field: "Fast", oldValue: "3 min", newValue: "4 min"),
+      .init(field: "Easy", oldValue: "3 min", newValue: "2 min"),
+      .init(field: "Rounds", oldValue: "5", newValue: "6"),
+      .init(field: "Cool-down", oldValue: "5 min", newValue: "7 min"),
+      .init(field: "Notes", oldValue: nil, newValue: nil)
+    ]))
+  }
+}
+
 struct ProgramContractTests {
   @Test func reportsWeightAndDetailChangesWithDefaultResolved() throws {
     let current = CurrentProgram(
