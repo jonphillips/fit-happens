@@ -23,6 +23,7 @@ final class ActivityScreenModel {
   private(set) var activeCaloriesSamples: [HealthActiveCalories] = []
   private(set) var healthReadAccess: HealthReadAccess?
   private(set) var hasLoaded = false
+  var now: Date { date.now }
   var hasHealthActivity: Bool { !strengthWorkouts.isEmpty || !walkingWorkouts.isEmpty }
 
   var currentProgram: CurrentProgram? {

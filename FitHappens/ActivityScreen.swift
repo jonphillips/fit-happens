@@ -159,31 +159,15 @@ struct ActivityScreen: View {
       Text("Less").accessibilityHidden(true)
       ForEach(1...4, id: \.self) { bucket in
         RoundedRectangle(cornerRadius: 3)
-          .fill(calorieColor(bucket: bucket))
+          .fill(ActiveCaloriesStyle.fill(bucket: bucket, colorScheme: colorScheme))
           .frame(width: 16, height: 12)
-          .accessibilityLabel(calorieBucketLabel(bucket))
+          .accessibilityLabel(ActiveCaloriesStyle.bucketLabel(bucket))
       }
       Text("More").accessibilityHidden(true)
     }
     .font(.caption)
     .foregroundStyle(.secondary)
     .accessibilityElement(children: .contain)
-  }
-
-  private func calorieColor(bucket: Int) -> Color {
-    let values: [Int] = colorScheme == .dark
-      ? [0x0F4A96, 0x2370CD, 0x519CED, 0x9DC8F7]
-      : [0xB6D5F8, 0x6AABF1, 0x2370CD, 0x1757AC]
-    return Color(hex: values[bucket - 1])
-  }
-
-  private func calorieBucketLabel(_ bucket: Int) -> String {
-    switch bucket {
-    case 1: "Under 250 calories"
-    case 2: "250 to 499 calories"
-    case 3: "500 to 749 calories"
-    default: "750 or more calories"
-    }
   }
 
   private func keyItem(_ symbol: String, label: String) -> some View {
@@ -228,21 +212,23 @@ private struct ActiveCaloriesSection: View {
     Chart {
       ForEach(days) { day in
         if let calories = day.calories {
-          BarMark(x: .value("Date", day.date), y: .value("Calories", calories), width: .ratio(0.62))
+          BarMark(
+            x: .value("Date", day.date, unit: .day), y: .value("Calories", calories), width: .ratio(0.62)
+          )
             .foregroundStyle(chartBlue)
-            .opacity(calendar.isDateInToday(day.date) ? 0.45 : 1)
+            .opacity(calendar.isDate(day.date, inSameDayAs: model.now) ? 0.45 : 1)
             .cornerRadius(4)
             .accessibilityLabel(barAccessibilityLabel(day: day, calories: calories))
         }
         if let average = day.sevenDayAverage {
           LineMark(
-            x: .value("Date", day.date), y: .value("7-day average", average),
+            x: .value("Date", day.date, unit: .day), y: .value("7-day average", average),
             series: .value("Series", "7-day average")
           )
           .foregroundStyle(.secondary)
           .lineStyle(StrokeStyle(lineWidth: 2))
-          if day.id == days.last?.id {
-            PointMark(x: .value("Date", day.date), y: .value("7-day average", average))
+          if day.id == days.last(where: { $0.sevenDayAverage != nil })?.id {
+            PointMark(x: .value("Date", day.date, unit: .day), y: .value("7-day average", average))
               .foregroundStyle(.clear)
               .annotation(position: .trailing) {
                 Text("7-day avg").font(.caption2).foregroundStyle(.secondary)
@@ -278,7 +264,7 @@ private struct ActiveCaloriesSection: View {
     if let selectedDate,
        let day = days.first(where: { calendar.isDate($0.date, inSameDayAs: selectedDate) }),
        let calories = day.calories {
-      RuleMark(x: .value("Selected date", day.date))
+      RuleMark(x: .value("Selected date", day.date, unit: .day))
         .foregroundStyle(.tertiary)
         .annotation(position: .top, alignment: .leading) {
           selectionCallout(day: day, calories: calories)
@@ -290,7 +276,7 @@ private struct ActiveCaloriesSection: View {
     VStack(alignment: .leading, spacing: 2) {
       Text(day.date.formatted(date: .abbreviated, time: .omitted)).font(.caption.weight(.semibold))
       let dayCalories = calories.formatted(.number.precision(.fractionLength(0)))
-      Text("\(dayCalories) kcal\(calendar.isDateInToday(day.date) ? " so far" : "")")
+      Text("\(dayCalories) kcal\(calendar.isDate(day.date, inSameDayAs: model.now) ? " so far" : "")")
       if let average = day.sevenDayAverage {
         Text("7-day avg \(average.formatted(.number.precision(.fractionLength(0)))) kcal")
       }
@@ -302,10 +288,14 @@ private struct ActiveCaloriesSection: View {
 
   @ViewBuilder
   private func weeklySummary(_ summary: ActivityWeeklySummary) -> some View {
-    let calories = summary.activeCalories.formatted(.number.precision(.fractionLength(0)))
     let miles = summary.walkingMiles.formatted(.number.precision(.fractionLength(1)))
     VStack(alignment: .leading, spacing: 2) {
-      Text("This week: \(calories) kcal · \(summary.strengthSessions) strength · \(miles) mi")
+      if let activeCalories = summary.activeCalories {
+        let calories = activeCalories.formatted(.number.precision(.fractionLength(0)))
+        Text("This week: \(calories) kcal · \(summary.strengthSessions) strength · \(miles) mi")
+      } else {
+        Text("This week: \(summary.strengthSessions) strength · \(miles) mi")
+      }
       if let change = summary.calorieChangePercent {
         let comparison: String = if change == 0 {
           "Same as last week"
@@ -323,7 +313,7 @@ private struct ActiveCaloriesSection: View {
   }
 
   private var chartBlue: Color {
-    Color(hex: colorScheme == .dark ? 0x519CED : 0x2370CD)
+    ActiveCaloriesStyle.fill(bucket: 3, colorScheme: colorScheme)
   }
 
   private func barAccessibilityLabel(day: ActiveCaloriesDay, calories: Double) -> String {
@@ -342,7 +332,7 @@ private struct CalendarDayCell: View {
     VStack(spacing: 2) {
       Text(day.date.formatted(.dateTime.day()))
         .font(.caption2)
-        .foregroundStyle(day.isFuture ? Color.secondary : dayTextColor)
+        .foregroundStyle(day.isFuture ? AnyShapeStyle(.tertiary) : AnyShapeStyle(dayTextColor))
       if day.isFuture {
         Color.clear.frame(height: markerSize)
       } else {
@@ -402,7 +392,7 @@ private struct CalendarDayCell: View {
 
   private var dayTextColor: Color {
     guard day.activeCaloriesBucket > 0 else {
-      return day.isFuture ? Color.secondary.opacity(0.5) : Color.primary
+      return .primary
     }
     if colorScheme == .dark {
       return day.activeCaloriesBucket <= 2 ? .white : .black
@@ -411,10 +401,7 @@ private struct CalendarDayCell: View {
   }
 
   private var calorieFill: Color {
-    let palette: [Int] = colorScheme == .dark
-      ? [0x0F4A96, 0x2370CD, 0x519CED, 0x9DC8F7]
-      : [0xB6D5F8, 0x6AABF1, 0x2370CD, 0x1757AC]
-    return Color(hex: palette[day.activeCaloriesBucket - 1])
+    ActiveCaloriesStyle.fill(bucket: day.activeCaloriesBucket, colorScheme: colorScheme)
   }
 }
 
@@ -431,5 +418,29 @@ private extension Color {
       blue: Double(hex & 0xFF) / 255,
       opacity: 1
     )
+  }
+}
+
+private enum ActiveCaloriesStyle {
+  static func fill(bucket: Int, colorScheme: ColorScheme) -> Color {
+    let palette: [Int] = colorScheme == .dark
+      ? [0x0F4A96, 0x2370CD, 0x519CED, 0x9DC8F7]
+      : [0xB6D5F8, 0x6AABF1, 0x2370CD, 0x1757AC]
+    return Color(hex: palette[bucket - 1])
+  }
+
+  static func bucketLabel(_ bucket: Int) -> String {
+    let edges = ActivityProjection.activeCaloriesBucketEdges.map(Int.init)
+    guard bucket > 0, bucket <= edges.count + 1 else {
+      return "No calories"
+    }
+    if bucket == 1 {
+      return "Under \(edges[0]) calories"
+    }
+    let lower = edges[bucket - 2]
+    guard bucket <= edges.count else {
+      return "\(lower) or more calories"
+    }
+    return "\(lower) to \(edges[bucket - 1] - 1) calories"
   }
 }

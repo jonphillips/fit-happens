@@ -42,12 +42,12 @@ public struct ActiveCaloriesDay: Equatable, Identifiable, Sendable {
 }
 
 public struct ActivityWeeklySummary: Equatable, Sendable {
-  public var activeCalories: Double
+  public var activeCalories: Double?
   public var strengthSessions: Int
   public var walkingMiles: Double
   public var calorieChangePercent: Int?
 
-  public init(activeCalories: Double, strengthSessions: Int, walkingMiles: Double, calorieChangePercent: Int?) {
+  public init(activeCalories: Double?, strengthSessions: Int, walkingMiles: Double, calorieChangePercent: Int?) {
     self.activeCalories = activeCalories
     self.strengthSessions = strengthSessions
     self.walkingMiles = walkingMiles
@@ -87,8 +87,8 @@ public enum ActivityProjection {
   private static let averageLookbackDays = 6
   // At least four observed days keep a sparse window from presenting a misleading average.
   private static let averageMinimumSampleCount = 4
-  // These brief-defined edges map Jon's expected daily range into four sequential color steps.
-  private static let calorieBucketEdges = [250.0, 500.0, 750.0]
+  // Brief-defined edges map Jon's expected daily range into four sequential color steps.
+  public static let activeCaloriesBucketEdges = [250.0, 500.0, 750.0]
   // The international mile is exactly 1,609.344 meters.
   private static let metersPerMile = 1_609.344
   // M2 S3 compares against the most recent snapshot at least 90 days old.
@@ -138,7 +138,7 @@ public enum ActivityProjection {
     guard let calories, calories > 0 else {
       return 0
     }
-    return 1 + calorieBucketEdges.filter { calories >= $0 }.count
+    return 1 + activeCaloriesBucketEdges.filter { calories >= $0 }.count
   }
 
   public static func activeCaloriesDays(
@@ -206,10 +206,12 @@ public enum ActivityProjection {
       return workout.distanceMeters.map { $0 / metersPerMile }
     }.reduce(0, +)
     let previousTotal = previousCalories.reduce(0) { $0 + $1.calories }
-    let currentTotal = currentCalories.reduce(0) { $0 + $1.calories }
-    let change: Int? = previousCalories.isEmpty || previousTotal == 0
-      ? nil
-      : Int(((currentTotal - previousTotal) / previousTotal * 100).rounded())
+    let currentTotal = currentCalories.isEmpty ? nil : currentCalories.reduce(0) { $0 + $1.calories }
+    let change: Int? = if let currentTotal, !previousCalories.isEmpty, previousTotal != 0 {
+      Int(((currentTotal - previousTotal) / previousTotal * 100).rounded())
+    } else {
+      nil
+    }
     return ActivityWeeklySummary(
       activeCalories: currentTotal, strengthSessions: currentStrength,
       walkingMiles: currentMiles, calorieChangePercent: change

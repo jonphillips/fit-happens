@@ -156,9 +156,7 @@ public struct HealthClient: Sendable {
     walkingWorkouts: @escaping @Sendable (Date, Date) async throws -> [HealthWalkingWorkout],
     latestBodyMass: @escaping @Sendable () async throws -> HealthBodyMass?,
     bodyMassSamples: @escaping @Sendable (Date, Date) async throws -> [HealthBodyMass],
-    activeCalories: @escaping @Sendable (Date, Date, Calendar) async throws -> [HealthActiveCalories] = {
-      _, _, _ in []
-    }
+    activeCalories: @escaping @Sendable (Date, Date, Calendar) async throws -> [HealthActiveCalories]
   ) {
     self.requestReadAuthorization = requestReadAuthorization
     self.strengthWorkouts = strengthWorkouts
@@ -173,7 +171,8 @@ public struct HealthClient: Sendable {
     strengthWorkouts: { _, _ in fatalError("HealthClient is not configured") },
     walkingWorkouts: { _, _ in fatalError("HealthClient is not configured") },
     latestBodyMass: { fatalError("HealthClient is not configured") },
-    bodyMassSamples: { _, _ in fatalError("HealthClient is not configured") }
+    bodyMassSamples: { _, _ in fatalError("HealthClient is not configured") },
+    activeCalories: { _, _, _ in fatalError("HealthClient is not configured") }
   )
 
   public static let preview = Self(

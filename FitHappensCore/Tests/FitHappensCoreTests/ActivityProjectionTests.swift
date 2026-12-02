@@ -135,6 +135,13 @@ struct ActivityProjectionTests {
       activeCalories: Array(calories.suffix(3))
     ))
     #expect(noPriorWeek.calorieChangePercent == nil)
+
+    let noCurrentWeekData = try #require(ActivityProjection.weeklySummary(
+      now: tuesday, calendar: calendar, completions: [], strengthWorkouts: [], walkingWorkouts: [],
+      activeCalories: Array(calories.prefix(3))
+    ))
+    #expect(noCurrentWeekData.activeCalories == nil)
+    #expect(noCurrentWeekData.calorieChangePercent == nil)
   }
 
   @Test func progressionUsesLatestSnapshotAtLeastNinetyDaysOldIncludingSyncedExerciseRows() throws {
