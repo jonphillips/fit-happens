@@ -70,13 +70,20 @@ struct ProgramImportScreen: View {
         }
       }
       if let walk = overview.intervalWalk {
-        Section("Interval walk") {
+        Section {
           Text(walk.name).font(.headline)
           Text(walk.planText).foregroundStyle(.secondary)
           Text(walk.totalMinutesText)
           if let notes = walk.notes {
             Text(notes).font(.subheadline).foregroundStyle(.secondary)
           }
+          IntervalWalkWatchControls(
+            plan: walk.plan,
+            lastSentFingerprint: model.lastSentIntervalWalkFingerprint,
+            onSend: { model.recordIntervalWalkSent(walk.plan) }
+          )
+        } header: {
+          Text("Interval walk")
         }
       }
     } else {

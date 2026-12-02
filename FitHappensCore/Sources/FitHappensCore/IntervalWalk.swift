@@ -2,6 +2,7 @@ import Foundation
 import SQLiteData
 
 public struct IntervalWalkOverview: Equatable, Sendable {
+  public var plan: IntervalWalkPlan
   public var name: String
   public var planText: String
   public var totalMinutesText: String
@@ -9,10 +10,33 @@ public struct IntervalWalkOverview: Equatable, Sendable {
 
   public static func make(_ plan: IntervalWalkPlan) -> Self {
     Self(
+      plan: plan,
       name: plan.name,
       planText: IntervalWalkResolver.planText(plan),
       totalMinutesText: "\(IntervalWalkResolver.minuteText(IntervalWalkResolver.totalMinutes(plan))) min",
       notes: plan.notes
+    )
+  }
+}
+
+public struct IntervalWalkWorkoutDefinition: Equatable, Sendable {
+  public var name: String
+  public var warmupSeconds: Double?
+  public var fastSeconds: Double
+  public var easySeconds: Double
+  public var rounds: Int
+  public var cooldownSeconds: Double?
+}
+
+public enum IntervalWalkWorkoutMapper {
+  public static func make(_ plan: IntervalWalkPlan) -> IntervalWalkWorkoutDefinition {
+    IntervalWalkWorkoutDefinition(
+      name: plan.name,
+      warmupSeconds: plan.warmupMinutes.map { $0 * 60 },
+      fastSeconds: plan.fastMinutes * 60,
+      easySeconds: plan.easyMinutes * 60,
+      rounds: plan.rounds,
+      cooldownSeconds: plan.cooldownMinutes.map { $0 * 60 }
     )
   }
 }
