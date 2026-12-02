@@ -7,6 +7,5 @@ Off-arc briefs (defects, spin-offs), in queue order. Finished, parked, and retir
 
 | Brief | Implements | Status |
 | --- | --- | --- |
-| [active-calories.md](active-calories.md) | Jon, 2026-12-01 | Ready |
 | [chat-access-export-refresh-adoption.md](chat-access-export-refresh-adoption.md) | jon-platform ADR-0011 | Blocked |
 

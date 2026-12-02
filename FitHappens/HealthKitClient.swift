@@ -14,7 +14,10 @@ enum HealthKitClient {
       strengthWorkouts: { start, end in try await store.strengthWorkouts(start: start, end: end) },
       walkingWorkouts: { start, end in try await store.walkingWorkouts(start: start, end: end) },
       latestBodyMass: { try await store.latestBodyMass() },
-      bodyMassSamples: { start, end in try await store.bodyMassSamples(start: start, end: end) }
+      bodyMassSamples: { start, end in try await store.bodyMassSamples(start: start, end: end) },
+      activeCalories: { start, end, calendar in
+        try await store.activeCalories(start: start, end: end, calendar: calendar)
+      }
     )
   }
 }
@@ -57,7 +60,10 @@ private actor HealthStore {
   }
 
   private static var readTypes: Set<HKObjectType> {
-    [HKObjectType.workoutType(), HKQuantityType(.distanceWalkingRunning), HKQuantityType(.bodyMass)]
+    [
+      HKObjectType.workoutType(), HKQuantityType(.distanceWalkingRunning), HKQuantityType(.bodyMass),
+      HKQuantityType(.activeEnergyBurned)
+    ]
   }
 
   private static func requestStatus(for store: HKHealthStore) async throws -> HKAuthorizationRequestStatus {
@@ -143,6 +149,34 @@ private actor HealthStore {
     return try await descriptor.result(for: store).map {
       HealthBodyMass(pounds: $0.quantity.doubleValue(for: .pound()), date: $0.endDate)
     }
+  }
+
+  func activeCalories(
+    start: Date, end: Date, calendar: Calendar
+  ) async throws -> [HealthActiveCalories] {
+    guard HKHealthStore.isHealthDataAvailable() else {
+      return []
+    }
+    let type = HKQuantityType(.activeEnergyBurned)
+    let predicate = HKSamplePredicate.quantitySample(
+      type: type,
+      predicate: HKQuery.predicateForSamples(withStart: start, end: end, options: [.strictStartDate])
+    )
+    let descriptor = HKStatisticsCollectionQueryDescriptor(
+      predicate: predicate,
+      options: .cumulativeSum,
+      anchorDate: calendar.startOfDay(for: start),
+      intervalComponents: DateComponents(day: 1)
+    )
+    let collection = try await descriptor.result(for: store)
+    var days: [HealthActiveCalories] = []
+    collection.enumerateStatistics(from: start, to: end) { statistics, _ in
+      guard let total = statistics.sumQuantity()?.doubleValue(for: .kilocalorie()) else {
+        return
+      }
+      days.append(HealthActiveCalories(date: statistics.startDate, calories: total))
+    }
+    return days
   }
 
   private func queryWorkouts(start: Date, end: Date) async throws -> [HKWorkout] {

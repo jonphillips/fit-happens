@@ -69,7 +69,7 @@ targets:
             NSUbiquitousContainerIsDocumentScopePublic: true
             NSUbiquitousContainerName: jon-platform
             NSUbiquitousContainerSupportedFolderLevels: Any
-        NSHealthShareUsageDescription: Fit Happens reads your workouts, walking distance, and body weight to show recent activity and link Watch workouts to your program.
+        NSHealthShareUsageDescription: Fit Happens reads your workouts, walking distance, active calories, and body weight to show recent activity and effort and to link Watch workouts to your program.
         NSHealthUpdateUsageDescription: Fit Happens doesn't write to Health. It only reads your workouts, walking distance, and body weight.
         UTExportedTypeDeclarations:
           - UTTypeConformsTo:
