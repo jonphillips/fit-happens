@@ -531,10 +531,11 @@ public enum IntervalWalkChange: Equatable, Sendable {
   case changed([IntervalWalkFieldChange])
 }
 
-public struct IntervalWalkFieldChange: Equatable, Sendable {
-  public var field: String
-  public var oldValue: String?
-  public var newValue: String?
+public enum IntervalWalkFieldChange: Equatable, Sendable {
+  /// A field shown as old → new, its values already written with their units.
+  case value(field: String, oldValue: String, newValue: String)
+  /// The notes changed; the review says so rather than printing both texts.
+  case notes
 }
 
 public enum ProgramChanges {

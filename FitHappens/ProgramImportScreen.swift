@@ -253,10 +253,11 @@ private struct IntervalWalkChangesSection: View {
           LabeledContent("Removed", value: plan.name)
         case let .changed(fields):
           ForEach(Array(fields.enumerated()), id: \.offset) { _, field in
-            if field.field == "Notes" {
+            switch field {
+            case let .value(name, oldValue, newValue):
+              LabeledContent(name, value: "\(oldValue) → \(newValue)")
+            case .notes:
               Text("Notes changed")
-            } else if let oldValue = field.oldValue, let newValue = field.newValue {
-              LabeledContent(field.field, value: "\(oldValue) → \(newValue)")
             }
           }
         }

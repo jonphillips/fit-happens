@@ -171,7 +171,7 @@ struct IntervalWalkChangeTests {
     #expect(IntervalWalkChanges.make(plan, plan) == nil)
   }
 
-  @Test func changedWalkListsEveryFieldWithUnitsAndKeepsNotesPrivate() throws {
+  @Test func changedWalkListsEveryFieldWithUnitsAndNotesAsOneChange() throws {
     let old = IntervalWalkPlan(
       name: "Interval walk", warmupMinutes: 5, fastMinutes: 3, easyMinutes: 3,
       rounds: 5, cooldownMinutes: 5, notes: "old note"
@@ -181,13 +181,13 @@ struct IntervalWalkChangeTests {
       rounds: 6, cooldownMinutes: 7, notes: "new note"
     )
     #expect(IntervalWalkChanges.make(old, new) == .changed([
-      .init(field: "Name", oldValue: "Interval walk", newValue: "Outdoor intervals"),
-      .init(field: "Warm-up", oldValue: "5 min", newValue: "6 min"),
-      .init(field: "Fast", oldValue: "3 min", newValue: "4 min"),
-      .init(field: "Easy", oldValue: "3 min", newValue: "2 min"),
-      .init(field: "Rounds", oldValue: "5", newValue: "6"),
-      .init(field: "Cool-down", oldValue: "5 min", newValue: "7 min"),
-      .init(field: "Notes", oldValue: nil, newValue: nil)
+      .value(field: "Name", oldValue: "Interval walk", newValue: "Outdoor intervals"),
+      .value(field: "Warm-up", oldValue: "5 min", newValue: "6 min"),
+      .value(field: "Fast", oldValue: "3 min", newValue: "4 min"),
+      .value(field: "Easy", oldValue: "3 min", newValue: "2 min"),
+      .value(field: "Rounds", oldValue: "5", newValue: "6"),
+      .value(field: "Cool-down", oldValue: "5 min", newValue: "7 min"),
+      .notes
     ]))
   }
 }

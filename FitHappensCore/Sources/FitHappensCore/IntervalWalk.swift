@@ -50,7 +50,7 @@ public enum IntervalWalkChanges {
     var changes: [IntervalWalkFieldChange] = []
     func add(_ field: String, _ old: String, _ new: String) {
       if old != new {
-        changes.append(.init(field: field, oldValue: old, newValue: new))
+        changes.append(.value(field: field, oldValue: old, newValue: new))
       }
     }
     add("Name", current.name, proposed.name)
@@ -62,7 +62,7 @@ public enum IntervalWalkChanges {
     add("Cool-down", current.cooldownMinutes.map(minuteValue) ?? "none",
         proposed.cooldownMinutes.map(minuteValue) ?? "none")
     if current.notes != proposed.notes {
-      changes.append(.init(field: "Notes", oldValue: nil, newValue: nil))
+      changes.append(.notes)
     }
     if changes.isEmpty {
       return nil

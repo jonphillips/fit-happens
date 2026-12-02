@@ -26,8 +26,8 @@ struct ProgramApplicationTests {
     ])], intervalWalk: updatedPlan)
     let changes = try ProgramApplication.apply(programText: updateText, to: database)
     #expect(changes.intervalWalkChange == .changed([
-      .init(field: "Fast", oldValue: "3 min", newValue: "4 min"),
-      .init(field: "Rounds", oldValue: "5", newValue: "6")
+      .value(field: "Fast", oldValue: "3 min", newValue: "4 min"),
+      .value(field: "Rounds", oldValue: "5", newValue: "6")
     ]))
     #expect(try database.read { try IntervalWalk.all.fetchAll($0).first?.id } == original.id)
 
