@@ -3,6 +3,19 @@ import Foundation
 import Testing
 
 struct ProgramOverviewTests {
+  @Test func intervalWalkResolverWritesOptionalEasyEndsAndFractionalMinutes() {
+    let full = IntervalWalkPlan(
+      name: "Intervals", warmupMinutes: 5, fastMinutes: 3, easyMinutes: 3,
+      rounds: 5, cooldownMinutes: 5
+    )
+    #expect(IntervalWalkResolver.planText(full) == "5 min easy · 5 × (3 min fast, 3 min easy) · 5 min easy")
+    #expect(IntervalWalkResolver.totalMinutes(full) == 40)
+    let minimal = IntervalWalkPlan(name: "Intervals", fastMinutes: 1.5, easyMinutes: 2, rounds: 2)
+    #expect(IntervalWalkResolver.planText(minimal) == "2 × (1.5 min fast, 2 min easy)")
+    #expect(IntervalWalkResolver.minuteText(1.5) == "1.5")
+    #expect(IntervalWalkOverview.make(full).totalMinutesText == "40 min")
+  }
+
   @Test func projectsEveryWorkoutInProgramOrderAndMarksTheNext() throws {
     let program = CurrentProgram(
       exercises: [

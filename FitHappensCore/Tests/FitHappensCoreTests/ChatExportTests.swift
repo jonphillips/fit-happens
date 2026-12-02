@@ -23,7 +23,11 @@ struct ChatExportTests {
         ramps: ["bench": [
           RampStep(reps: "10", offset: -20), RampStep(reps: "8", offset: -10), RampStep(reps: "6", offset: 0)
         ]]
-      )]
+      )],
+      intervalWalk: IntervalWalkPlan(
+        name: "Interval walk", warmupMinutes: 5, fastMinutes: 3, easyMinutes: 3,
+        rounds: 5, cooldownMinutes: 5
+      )
     )
     let completion = Completion(id: completionID, workoutKey: "A", completedAt: day)
     let item = CompletionItem(
@@ -36,7 +40,9 @@ struct ChatExportTests {
     ]
     let export = FitHappensChatExportBuilder.make(
       program: program, completions: [completion], completionItems: [item], exercises: [bench, curl],
-      walks: [HealthWalkingWorkout(id: UUID(), start: day, end: day, distanceMeters: nil)],
+      walks: [HealthWalkingWorkout(
+        id: UUID(), start: day, end: day.addingTimeInterval(40 * 60), distanceMeters: nil
+      )],
       bodyMass: mass, generatedAt: day.addingTimeInterval(7200), device: "iPhone", calendar: calendar
     )
     #expect(export.program.nextWorkoutKey == "A")
@@ -46,9 +52,8 @@ struct ChatExportTests {
     #expect(export.program.workouts.first?.items.first?.ramp?.last?.offset == 0)
     #expect(try FitHappensChatExport.decode(export.encoded()) == export)
     #expect(export.completions.first?.items.first?.loadPounds == 140)
-    #expect(export.walks.first?.miles == nil)
     #expect(export.bodyMass.count == 1)
-    #expect(export.bodyMass.first?.pounds == 179)
+    assertLatestExportedWeight(export)
   }
 
   @Test func exportRoundTripsAndRejectsANewerVersion() throws {
@@ -120,5 +125,29 @@ struct ChatExportTests {
     #expect(export.completions.isEmpty)
     #expect(export.program.lastCompletion?.date == yearAgo)
     #expect(export.program.nextWorkoutKey == "B")
+  }
+}
+
+private func assertLatestExportedWeight(_ export: FitHappensChatExport) {
+  #expect(export.bodyMass.first?.pounds == 179)
+  #expect(export.walks.first?.miles == nil)
+}
+
+struct IntervalWalkExportTests {
+  @Test func exportCarriesContractWalkAndRoundedWalkDuration() throws {
+    let start = Date(timeIntervalSince1970: 1_790_000_000)
+    let plan = IntervalWalkPlan(name: "Interval walk", fastMinutes: 3, easyMinutes: 3, rounds: 5)
+    let program = CurrentProgram(exercises: [], workouts: [], intervalWalk: plan)
+    let export = FitHappensChatExportBuilder.make(
+      program: program, completions: [], completionItems: [], exercises: [],
+      walks: [HealthWalkingWorkout(
+        id: UUID(), start: start, end: start.addingTimeInterval(39 * 60 + 30), distanceMeters: nil
+      )],
+      bodyMass: [], generatedAt: start.addingTimeInterval(60), device: "iPhone"
+    )
+    #expect(export.program.intervalWalk == plan)
+    #expect(export.walks.first?.minutes == 40)
+    let encoded = String(decoding: try export.encoded(), as: UTF8.self)
+    #expect(encoded.contains("\"intervalWalk\":{\"easyMinutes\":3,\"fastMinutes\":3"))
   }
 }

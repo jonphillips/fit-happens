@@ -5,7 +5,7 @@ import Testing
 @testable import FitHappensMCPServer
 
 struct FitHappensMCPTests {
-  @Test func readsProgramHistoryAndEmptyHealthThroughTheMCPHarness() async throws {
+  @Test func readsProgramHistoryAndActivityThroughTheMCPHarness() async throws {
     let home = try makeHome(with: validExport())
     defer { try? FileManager.default.removeItem(at: home) }
     let server = FitHappensMCPServer.make(home: home, now: { Date(timeIntervalSince1970: 1_795_000_000) })
@@ -14,6 +14,18 @@ struct FitHappensMCPTests {
     #expect(!program.isError)
     #expect(program.text.contains("145"))
     #expect(program.text.contains("bench"))
+    #expect(program.text.contains("\"intervalWalk\""))
+    #expect(program.text.contains("\"name\":\"Interval walk\""))
+
+    let echoedContract = """
+    FH-PROGRAM: v1
+    {"workouts":[{"key":"A","items":[{"key":"bench","name":"Bench","prescription":"3 × 5","loadKind":"weight"}]}],
+     "intervalWalk":{"name":"Interval walk","warmupMinutes":5,"fastMinutes":3,"easyMinutes":3,
+       "rounds":5,"cooldownMinutes":5}}
+    """
+    let echoed = try await call("propose_program", arguments: ["text": .string(echoedContract)], on: server)
+    #expect(!echoed.isError)
+    #expect(echoed.text.contains("No changes"))
 
     let history = try await call("get_history", arguments: [
       "days": .integer(90), "exercise": .string("bench"),
@@ -25,7 +37,7 @@ struct FitHappensMCPTests {
 
     let activity = try await call("get_activity", on: server)
     #expect(!activity.isError)
-    #expect(activity.text.contains("Nothing from Health yet."))
+    #expect(activity.text.contains("\"minutes\":40"))
   }
 
   @Test func reportsNoExportYetThroughTheMCPHarness() async throws {
@@ -58,7 +70,7 @@ struct FitHappensMCPTests {
     """
     let staged = try await call("propose_program", arguments: ["text": .string(validRamp)], on: server)
     #expect(!staged.isError)
-    #expect(staged.text.contains("1 other change"))
+    #expect(staged.text.contains("2 other changes"))
 
     let invalidRamp = """
     FH-PROGRAM: v1
@@ -204,6 +216,6 @@ private func makeHome(with export: String) throws -> URL {
 
 private func validExport(version: Int = 1) -> String {
   """
-  {"version":\(version),"generatedAt":"2026-11-19T12:00:00Z","device":"iPhone","program":{"workouts":[{"key":"A","items":[{"exerciseKey":"bench","prescription":"3 × 5","name":"Bench","loadKind":"weight","currentWeight":145,"increment":5,"loadLabel":null,"notes":null}]}],"exercises":[{"key":"bench","name":"Bench","loadKind":"weight","currentWeight":145,"increment":5,"loadLabel":null,"notes":null}],"retiredExercises":[],"nextWorkoutKey":"A","lastCompletion":null},"completions":[{"date":"2026-09-20T12:00:00Z","workoutKey":"A","items":[{"exerciseKey":"bench","loadKind":"weight","loadPounds":135}]},{"date":"2026-11-10T12:00:00Z","workoutKey":"B","items":[{"exerciseKey":"bench","loadKind":"weight","loadPounds":145}]}],"walks":[],"bodyMass":[]}
+  {"version":\(version),"generatedAt":"2026-11-19T12:00:00Z","device":"iPhone","program":{"workouts":[{"key":"A","items":[{"exerciseKey":"bench","prescription":"3 × 5","name":"Bench","loadKind":"weight","currentWeight":145,"increment":5,"loadLabel":null,"notes":null}]}],"exercises":[{"key":"bench","name":"Bench","loadKind":"weight","currentWeight":145,"increment":5,"loadLabel":null,"notes":null}],"retiredExercises":[],"nextWorkoutKey":"A","lastCompletion":null,"intervalWalk":{"name":"Interval walk","warmupMinutes":5,"fastMinutes":3,"easyMinutes":3,"rounds":5,"cooldownMinutes":5}},"completions":[{"date":"2026-09-20T12:00:00Z","workoutKey":"A","items":[{"exerciseKey":"bench","loadKind":"weight","loadPounds":135}]},{"date":"2026-11-10T12:00:00Z","workoutKey":"B","items":[{"exerciseKey":"bench","loadKind":"weight","loadPounds":145}]}],"walks":[{"date":"2026-11-10T12:00:00Z","miles":2,"minutes":40}],"bodyMass":[]}
   """
 }

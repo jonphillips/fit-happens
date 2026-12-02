@@ -52,6 +52,7 @@ private struct ChatExportRows: Sendable {
   var exercises: [Exercise]
   var workouts: [Workout]
   var workoutItems: [WorkoutItem]
+  var intervalWalks: [IntervalWalk]
   var completions: [Completion]
   var completionItems: [CompletionItem]
 
@@ -60,6 +61,7 @@ private struct ChatExportRows: Sendable {
       exercises: try Exercise.all.fetchAll(database),
       workouts: try Workout.all.fetchAll(database),
       workoutItems: try WorkoutItem.all.fetchAll(database),
+      intervalWalks: try IntervalWalk.all.fetchAll(database),
       completions: try Completion.all.fetchAll(database),
       completionItems: try CompletionItem.all.fetchAll(database)
     )
@@ -187,7 +189,8 @@ final class ChatAccessExportModel {
     let calendar = Calendar.current
     let buildTask = Task.detached(priority: .utility) {
       let program = try CurrentProgramQuery.make(
-        exerciseRows: rows.exercises, workoutRows: rows.workouts, itemRows: rows.workoutItems
+        exerciseRows: rows.exercises, workoutRows: rows.workouts, itemRows: rows.workoutItems,
+        intervalWalkRows: rows.intervalWalks
       )
       let export = FitHappensChatExportBuilder.make(
         program: program, completions: rows.completions, completionItems: rows.completionItems,

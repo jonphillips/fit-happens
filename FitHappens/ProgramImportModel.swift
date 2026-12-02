@@ -42,6 +42,7 @@ final class ProgramImportModel {
   @ObservationIgnored @FetchAll(Exercise.all) private var exercises
   @ObservationIgnored @FetchAll(Workout.all) private var workouts
   @ObservationIgnored @FetchAll(WorkoutItem.all) private var workoutItems
+  @ObservationIgnored @FetchAll(IntervalWalk.all) private var intervalWalks
   @ObservationIgnored @FetchAll(
     Completion.order { ($0.completedAt.desc(), $0.id.desc()) }.limit(1)
   ) private var completions
@@ -59,7 +60,10 @@ final class ProgramImportModel {
   var acceptedRevisions: [ProgramRevision] { revisions }
   var programOverview: ProgramOverview? {
     let program: CurrentProgram? = withErrorReporting {
-      try CurrentProgramQuery.make(exerciseRows: exercises, workoutRows: workouts, itemRows: workoutItems)
+      try CurrentProgramQuery.make(
+        exerciseRows: exercises, workoutRows: workouts, itemRows: workoutItems,
+        intervalWalkRows: intervalWalks
+      )
     }
     guard let program else {
       return nil
@@ -117,7 +121,8 @@ final class ProgramImportModel {
     do {
       let decoded = try ProgramContractDecoder.decode(text)
       let current = try CurrentProgramQuery.make(
-        exerciseRows: exercises, workoutRows: workouts, itemRows: workoutItems
+        exerciseRows: exercises, workoutRows: workouts, itemRows: workoutItems,
+        intervalWalkRows: intervalWalks
       )
       let changes = try ProgramChanges.make(
         current: current, proposal: decoded.contract, isStoredRevision: isStoredRevision

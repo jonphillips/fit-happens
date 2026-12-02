@@ -46,6 +46,7 @@ public struct ChatProgram: Codable, Equatable, Sendable {
   public var retiredExercises: [ChatExercise]
   public var nextWorkoutKey: String?
   public var lastCompletion: ChatLastCompletion?
+  public var intervalWalk: IntervalWalkPlan? = nil
 }
 
 public struct ChatWorkout: Codable, Equatable, Sendable {
@@ -95,6 +96,13 @@ public struct ChatCompletionItem: Codable, Equatable, Sendable {
 public struct ChatWalk: Codable, Equatable, Sendable {
   public var date: Date
   public var miles: Double?
+  public var minutes: Int?
+
+  public init(date: Date, miles: Double?, minutes: Int? = nil) {
+    self.date = date
+    self.miles = miles
+    self.minutes = minutes
+  }
 }
 
 public struct ChatBodyMass: Codable, Equatable, Sendable {
@@ -152,7 +160,8 @@ public enum FitHappensChatExportBuilder {
         nextWorkoutKey: WorkoutRotation.nextWorkoutKey(
           workoutKeys: program.workouts.map(\.key), latestCompletion: summary
         ),
-        lastCompletion: summary.map { ChatLastCompletion(date: $0.completedAt, workoutKey: $0.workoutKey) }
+        lastCompletion: summary.map { ChatLastCompletion(date: $0.completedAt, workoutKey: $0.workoutKey) },
+        intervalWalk: program.intervalWalk
       ),
       completions: exportedCompletions,
       walks: exportedWalks(walks, cutoff: cutoff, generatedAt: generatedAt),
@@ -218,7 +227,10 @@ public enum FitHappensChatExportBuilder {
     _ walks: [HealthWalkingWorkout], cutoff: Date, generatedAt: Date
   ) -> [ChatWalk] {
     walks.filter { $0.start >= cutoff && $0.start <= generatedAt }.map { walk in
-      ChatWalk(date: walk.start, miles: walk.distanceMeters.map { $0 / 1_609.344 })
+      ChatWalk(
+        date: walk.start, miles: walk.distanceMeters.map { $0 / 1_609.344 },
+        minutes: Int((walk.end.timeIntervalSince(walk.start) / 60).rounded())
+      )
     }.sorted { $0.date < $1.date }
   }
 

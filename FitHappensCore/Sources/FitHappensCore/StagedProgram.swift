@@ -55,7 +55,8 @@ public enum StagedProgram {
             item.ramp.map { (item.exerciseKey, $0) }
           })
         )
-      }
+      },
+      intervalWalk: program.intervalWalk
     )
   }
 
@@ -79,6 +80,7 @@ public enum StagedProgram {
     let detailChanges = changes.renames.count + changes.loadKindChanges.count
       + changes.workoutChanges.count + (changes.workoutOrderChanged ? 1 : 0)
       + changes.loadLabelChanges.count + changes.notesChanges.count
+      + (changes.intervalWalkChange == nil ? 0 : 1)
     if detailChanges > 0 { parts.append(countAndNoun(detailChanges, singular: "other change")) }
     return parts.isEmpty ? "No changes" : parts.joined(separator: ", ")
   }

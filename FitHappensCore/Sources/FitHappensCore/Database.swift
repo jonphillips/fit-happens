@@ -18,7 +18,7 @@ public enum FitHappensCloudSync {
     preRestoreFilenamePrefix: "FitHappens-PreRestore-",
     restoreStagingFilenamePrefix: "FitHappens-Restore-",
     identifyingTableNames: [
-      "exercises", "workouts", "workoutItems", "programRevisions", "completions", "completionItems"
+      "exercises", "workouts", "workoutItems", "intervalWalks", "programRevisions", "completions", "completionItems"
     ],
     declaredSchemaVersion: FitHappensDatabaseMigrations.schemaVersion,
     lastPreRestoreDefaultsKey: "FitHappensDatabaseBackupLastPreRestorePath",
@@ -64,7 +64,7 @@ public enum FitHappensCloudSync {
   ) throws -> SyncEngine {
     try SyncEngine(
       for: database,
-      tables: Exercise.self, Workout.self, WorkoutItem.self,
+      tables: Exercise.self, Workout.self, WorkoutItem.self, IntervalWalk.self,
       ProgramRevision.self, Completion.self, CompletionItem.self,
       containerIdentifier: configuration.containerIdentifier,
       startImmediately: startImmediately
@@ -73,7 +73,7 @@ public enum FitHappensCloudSync {
 }
 
 public enum FitHappensDatabaseMigrations {
-  public static let schemaVersion = 2
+  public static let schemaVersion = 3
 
   public static func makeMigrator() -> DatabaseMigrator {
     var migrator = DatabaseMigrator()
@@ -83,6 +83,17 @@ public enum FitHappensDatabaseMigrations {
     }
     migrator.registerMigration("Add workout item ramps (ADR-0002)") { database in
       try #sql("ALTER TABLE \"workoutItems\" ADD COLUMN \"ramp\" TEXT").execute(database)
+    }
+    migrator.registerMigration("Add interval walk (ADR-0002)") { database in
+      try #sql(
+        """
+        CREATE TABLE "intervalWalks" (
+          "id" TEXT PRIMARY KEY NOT NULL, "name" TEXT NOT NULL, "warmupMinutes" REAL,
+          "fastMinutes" REAL NOT NULL, "easyMinutes" REAL NOT NULL, "rounds" INTEGER NOT NULL,
+          "cooldownMinutes" REAL, "notes" TEXT
+        ) STRICT
+        """
+      ).execute(database)
     }
     return migrator
   }

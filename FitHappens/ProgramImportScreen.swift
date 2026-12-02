@@ -69,6 +69,16 @@ struct ProgramImportScreen: View {
           }
         }
       }
+      if let walk = overview.intervalWalk {
+        Section("Interval walk") {
+          Text(walk.name).font(.headline)
+          Text(walk.planText).foregroundStyle(.secondary)
+          Text(walk.totalMinutesText)
+          if let notes = walk.notes {
+            Text(notes).font(.subheadline).foregroundStyle(.secondary)
+          }
+        }
+      }
     } else {
       Section("Program") {
         Text("No program yet.").foregroundStyle(.secondary)
@@ -209,6 +219,7 @@ private struct ProgramReviewScreen: View {
 
       ExerciseChangesSection(changes: review.changeSet)
       WorkoutChangesSection(changes: review.changeSet, proposedWorkouts: review.proposedWorkouts)
+      IntervalWalkChangesSection(change: review.changeSet.intervalWalkChange)
 
       if let errorMessage {
         Section("Could not apply") {
@@ -224,6 +235,40 @@ private struct ProgramReviewScreen: View {
           .fontWeight(.semibold)
       }
     }
+  }
+}
+
+private struct IntervalWalkChangesSection: View {
+  var change: IntervalWalkChange?
+
+  @ViewBuilder
+  var body: some View {
+    if let change {
+      Section("Interval walk") {
+        switch change {
+        case let .added(plan):
+          LabeledContent("Added", value: plan.name)
+          intervalWalkDetails(plan)
+        case let .removed(plan):
+          LabeledContent("Removed", value: plan.name)
+        case let .changed(fields):
+          ForEach(Array(fields.enumerated()), id: \.offset) { _, field in
+            LabeledContent(field.field, value: "\(field.oldValue) → \(field.newValue)")
+          }
+        }
+      }
+    }
+  }
+
+  @ViewBuilder
+  private func intervalWalkDetails(_ plan: IntervalWalkPlan) -> some View {
+    LabeledContent("Warm-up", value: plan.warmupMinutes.map { "\(IntervalWalkResolver.minuteText($0)) min" } ?? "none")
+    LabeledContent("Fast", value: "\(IntervalWalkResolver.minuteText(plan.fastMinutes)) min")
+    LabeledContent("Easy", value: "\(IntervalWalkResolver.minuteText(plan.easyMinutes)) min")
+    LabeledContent("Rounds", value: String(plan.rounds))
+    let cooldown = plan.cooldownMinutes.map { "\(IntervalWalkResolver.minuteText($0)) min" } ?? "none"
+    LabeledContent("Cool-down", value: cooldown)
+    if let notes = plan.notes { LabeledContent("Notes", value: notes) }
   }
 }
 
