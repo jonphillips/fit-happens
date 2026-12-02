@@ -58,7 +58,7 @@ progression advice. The rest of D1 holds:
 - The ramp is stored as JSON text in its column, since nothing queries it (jon-platform
   `persistence-and-sync.md`). The column is additive, so the CloudKit schema gains one field.
 
-*Amended 2026-12-02, Jon's call ([interval-walk](../efforts/interval-walk.md)):* **the program may carry an
+*Amended 2026-12-02, Jon's call ([interval-walk](../efforts/archive/interval-walk.md)):* **the program may carry an
 interval walk.** A new current-program table, `intervalWalks` (name, warm-up minutes, fast minutes, easy
 minutes, rounds, cool-down minutes, notes), holds at most one row. The walk sits beside the rotation, not in it:
 it's never next, never completed by tap, and never snapshotted. The Watch records it as an ordinary walk

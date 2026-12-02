@@ -1,3 +1,4 @@
 # Device passes
 
 ## Gates
+- **interval-walk Dispatch 2:** On iPhone with Watch paired, open Program > Interval walk > Send to Watch. Confirm the preview shows the warm-up, five fast/easy rounds, and cool-down; add and start it on Watch; verify the interval tone and tap, the walk in Activity, and the changed-plan message after applying six rounds and sending again. ([brief](efforts/archive/interval-walk.md))
