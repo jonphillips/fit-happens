@@ -3,6 +3,14 @@
 History, newest first. The PR that completes a dispatch adds its entry naming its branch
 (jon-platform ADR-0005 D5). No dispatch reads this file.
 
+## 2026-12-02 — Device passes: settings-tab, active-calories, interval-walk Dispatch 1 (`plan/device-passes-2026-12-02`)
+
+- **Result:** Jon passed all three owed gates, on the TestFlight build of 69ac1a1 (#54). The intervalWalks
+  schema is in CloudKit Production, and Jon added an interval walk to the program through chat. The
+  active-calories bucket edges (250/500/750) stand.
+- **Verification:** Jon's checks on the iPhone, per each gate in [device-passes.md](device-passes.md) as it
+  stood at 69ac1a1.
+
 ## 2026-12-02 — The program carries an interval walk · Dispatch 1 (`effort/the-program-carries-an-interval`)
 
 - **Result:** Added interval walks to the program contract, review and apply flow, synced storage, Program overview, and chat export.
