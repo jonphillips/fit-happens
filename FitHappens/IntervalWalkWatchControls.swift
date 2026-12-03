@@ -1,4 +1,5 @@
 import CryptoKit
+import Dependencies
 import FitHappensCore
 import HealthKit
 import SwiftUI
@@ -10,6 +11,7 @@ struct IntervalWalkWatchControls: View {
   var lastSentFingerprint: String?
   var onSend: () -> Void
 
+  @Dependency(\.watchPairingClient) private var watchPairingClient
   @State private var isPreviewPresented = false
   @State private var isWatchRequiredPresented = false
 
@@ -51,19 +53,21 @@ struct IntervalWalkWatchControls: View {
           .foregroundStyle(.secondary)
       }
       Button("Send to Watch", systemImage: "applewatch") {
-        guard WCSession.isSupported(), WCSession.default.isPaired else {
-          isWatchRequiredPresented = true
-          return
+        Task {
+          guard await watchPairingClient.isPaired() else {
+            isWatchRequiredPresented = true
+            return
+          }
+          onSend()
+          isPreviewPresented = true
         }
-        onSend()
-        isPreviewPresented = true
       }
-    }
-    .workoutPreview(workoutPlan, isPresented: $isPreviewPresented)
-    .alert("Apple Watch Required", isPresented: $isWatchRequiredPresented) {
-      Button("OK", role: .cancel) {}
-    } message: {
-      Text("Pair an Apple Watch to preview and add this workout.")
+      .workoutPreview(workoutPlan, isPresented: $isPreviewPresented)
+      .alert("Apple Watch Required", isPresented: $isWatchRequiredPresented) {
+        Button("OK", role: .cancel) {}
+      } message: {
+        Text("Pair an Apple Watch to preview and add this workout.")
+      }
     }
   }
 }
