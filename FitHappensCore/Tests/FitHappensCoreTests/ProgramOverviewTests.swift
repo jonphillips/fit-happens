@@ -3,6 +3,28 @@ import Foundation
 import Testing
 
 struct ProgramOverviewTests {
+  @Test func intervalWalkWorkoutMapperConvertsMinutesToSecondsAndKeepsRounds() {
+    let full = IntervalWalkWorkoutMapper.make(
+      IntervalWalkPlan(
+        name: "Interval walk", warmupMinutes: 5, fastMinutes: 1.5, easyMinutes: 3,
+        rounds: 5, cooldownMinutes: 2.25
+      )
+    )
+    #expect(full == IntervalWalkWorkoutDefinition(
+      name: "Interval walk", warmupSeconds: 300, fastSeconds: 90, easySeconds: 180,
+      rounds: 5, cooldownSeconds: 135
+    ))
+
+    let minimal = IntervalWalkWorkoutMapper.make(
+      IntervalWalkPlan(name: "Short walk", fastMinutes: 2, easyMinutes: 1, rounds: 2)
+    )
+    #expect(minimal.warmupSeconds == nil)
+    #expect(minimal.cooldownSeconds == nil)
+    #expect(minimal.fastSeconds == 120)
+    #expect(minimal.easySeconds == 60)
+    #expect(minimal.rounds == 2)
+  }
+
   @Test func intervalWalkResolverWritesOptionalEasyEndsAndFractionalMinutes() {
     let full = IntervalWalkPlan(
       name: "Intervals", warmupMinutes: 5, fastMinutes: 3, easyMinutes: 3,

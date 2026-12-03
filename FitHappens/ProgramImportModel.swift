@@ -1,6 +1,7 @@
 import Dependencies
 import FitHappensCore
 import Foundation
+import Sharing
 import SQLiteData
 import UIKit
 
@@ -43,6 +44,8 @@ final class ProgramImportModel {
   @ObservationIgnored @FetchAll(Workout.all) private var workouts
   @ObservationIgnored @FetchAll(WorkoutItem.all) private var workoutItems
   @ObservationIgnored @FetchAll(IntervalWalk.all) private var intervalWalks
+  @ObservationIgnored @Shared(.appStorage("fitHappensLastSentIntervalWalkFingerprint"))
+  private var storedIntervalWalkFingerprint: String? = nil
   @ObservationIgnored @FetchAll(
     Completion.order { ($0.completedAt.desc(), $0.id.desc()) }.limit(1)
   ) private var completions
@@ -58,6 +61,7 @@ final class ProgramImportModel {
   var stagedURL: URL?
 
   var acceptedRevisions: [ProgramRevision] { revisions }
+  var lastSentIntervalWalkFingerprint: String? { storedIntervalWalkFingerprint }
   var programOverview: ProgramOverview? {
     let program: CurrentProgram? = withErrorReporting {
       try CurrentProgramQuery.make(
@@ -114,6 +118,12 @@ final class ProgramImportModel {
   func copyInstructionsButtonTapped() {
     clipboard.copy(ProgramContractRules.instructions)
     instructionsCopied = true
+  }
+
+  func recordIntervalWalkSent(_ plan: IntervalWalkPlan) {
+    $storedIntervalWalkFingerprint.withLock { value in
+      value = IntervalWalkFingerprint.make(plan)
+    }
   }
 
   private func makeReview(for text: String, isStoredRevision: Bool) -> String? {

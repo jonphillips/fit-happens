@@ -76,7 +76,7 @@ starting the session on the Watch becomes a nuisance in practice.
 
 ### D6 — The interval walk is handed to the Watch, not run by the app
 
-*Added 2026-12-02, Jon's call ([interval-walk](../efforts/interval-walk.md)).* The program's interval walk
+*Added 2026-12-02, Jon's call ([interval-walk](../efforts/archive/interval-walk.md)).* The program's interval walk
 (ADR-0002) reaches the Watch through WorkoutKit: the app builds a custom walking workout and presents
 WorkoutKit's preview, and Jon adds it to the Workout app. Apple's app times the intervals, sounds the changes,
 records the walk in Health, and credits the rings. The app starts nothing, times nothing, and writes nothing to
