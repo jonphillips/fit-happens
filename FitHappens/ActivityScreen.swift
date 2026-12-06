@@ -255,6 +255,7 @@ private struct ActiveCaloriesSection: View {
       }
     }
     .chartXSelection(value: $selectedDate)
+    .chartGesture { proxy in selectionGesture(proxy) }
     .frame(height: 210)
     .accessibilityLabel("Daily active calories with a seven-day average")
   }
@@ -266,10 +267,19 @@ private struct ActiveCaloriesSection: View {
        let calories = day.calories {
       RuleMark(x: .value("Selected date", day.date, unit: .day))
         .foregroundStyle(.tertiary)
-        .annotation(position: .top, alignment: .leading) {
+        .annotation(
+          position: .top, alignment: .leading, spacing: 0,
+          overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))
+        ) {
           selectionCallout(day: day, calories: calories)
         }
     }
+  }
+
+  private func selectionGesture(_ proxy: ChartProxy) -> some Gesture {
+    DragGesture(minimumDistance: 0)
+      .onChanged { proxy.selectXValue(at: $0.location.x) }
+      .onEnded { _ in selectedDate = nil }
   }
 
   private func selectionCallout(day: ActiveCaloriesDay, calories: Double) -> some View {
@@ -283,7 +293,7 @@ private struct ActiveCaloriesSection: View {
     }
     .font(.caption2)
     .padding(6)
-    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 6))
+    .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 6))
   }
 
   @ViewBuilder
