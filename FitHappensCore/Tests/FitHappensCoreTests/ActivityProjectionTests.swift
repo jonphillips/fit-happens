@@ -46,8 +46,11 @@ struct ActivityProjectionTests {
       id: UUID(), start: futureDate, end: futureDate.addingTimeInterval(3_600), distanceMeters: 1_000
     )
 
+    let distance = HealthDailyDistance(date: futureDate, meters: 1_609.344)
+
     let day = ActivityProjection.calendarDays(
-      now: now, calendar: calendar, completions: [completion], strengthWorkouts: [strength], walkingWorkouts: [walk]
+      now: now, calendar: calendar, completions: [completion], strengthWorkouts: [strength], walkingWorkouts: [walk],
+      walkingDistances: [distance]
     )[24]
 
     #expect(day.isFuture)
@@ -68,12 +71,12 @@ struct ActivityProjectionTests {
     #expect(day.training == .strength)
   }
 
-  @Test func walkWithoutDistanceShowsWalkMarkWithoutMiles() {
+  @Test func walkWithoutDailyDistanceShowsWalkMarkWithoutMiles() {
     let calendar = makeCalendar()
     let now = makeDate(calendar, day: 18, hour: 12)
     let walkDate = makeDate(calendar, day: 17, hour: 8)
     let walk = HealthWalkingWorkout(
-      id: UUID(), start: walkDate, end: walkDate.addingTimeInterval(3_600), distanceMeters: nil
+      id: UUID(), start: walkDate, end: walkDate.addingTimeInterval(3_600), distanceMeters: 1_609.344
     )
 
     let day = ActivityProjection.calendarDays(
@@ -153,8 +156,12 @@ struct ActivityProjectionTests {
       HealthDailyDistance(date: makeDate(calendar, day: 23, hour: 8), meters: 2 * 1_609.344),
       HealthDailyDistance(date: makeDate(calendar, day: 24, hour: 8), meters: 3 * 1_609.344)
     ]
+    let walkDate = makeDate(calendar, day: 23, hour: 8)
+    let walk = HealthWalkingWorkout(
+      id: UUID(), start: walkDate, end: walkDate.addingTimeInterval(3_600), distanceMeters: 5 * 1_609.344
+    )
     let summary = try #require(ActivityProjection.weeklySummary(
-      now: tuesday, calendar: calendar, completions: [], strengthWorkouts: [], walkingWorkouts: [],
+      now: tuesday, calendar: calendar, completions: [], strengthWorkouts: [], walkingWorkouts: [walk],
       walkingDistances: distances, activeCalories: calories
     ))
     #expect(summary.activeCalories == 900)
