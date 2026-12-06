@@ -3,6 +3,12 @@
 History, newest first. The PR that completes a dispatch adds its entry naming its branch
 (jon-platform ADR-0005 D5). No dispatch reads this file.
 
+## 2026-12-06 — Calories chart callout (`effort/calories-callout`)
+
+- **Result:** Kept the selected-day callout inside the chart with an adaptive solid background; selection clears when the long-press gesture ends or is cancelled.
+- **Verification:** Ran against 0476289 (pushed to origin/effort/calories-callout). Passed: xcodebuild -project FitHappens.xcodeproj -scheme FitHappens -destination generic/platform=iOS Simulator -skipMacroValidation -onlyUsePackageVersionsFromResolvedFile -derivedDataPath .build/DerivedData -clonedSourcePackagesDirPath .build/SourcePackages build; xcodebuild -resolvePackageDependencies -project FitHappens.xcodeproj -scheme FitHappens; swift test --package-path FitHappensInboxKit; swift test --package-path FitHappensMCP; swift test --package-path FitHappensCore; swiftlint lint --strict --quiet. Failed: none.
+- **Owed:** calories-callout's device gate, in [device-passes.md](device-passes.md).
+
 ## 2026-12-02 — Send the interval walk to Apple Watch (`effort/the-program-carries-an-interval-dispatch-2`)
 
 - **Result:** The Program tab now maps the interval walk to a timed WorkoutKit plan and opens its system preview. A device-local fingerprint flags edits after the last preview.

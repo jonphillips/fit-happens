@@ -191,6 +191,7 @@ private struct ActiveCaloriesSection: View {
   var model: ActivityScreenModel
   var calendar: Calendar
   @Environment(\.colorScheme) private var colorScheme
+  @GestureState private var isSelecting = false
   @State private var selectedDate: Date?
 
   var body: some View {
@@ -255,6 +256,8 @@ private struct ActiveCaloriesSection: View {
       }
     }
     .chartXSelection(value: $selectedDate)
+    .chartGesture { proxy in selectionGesture(proxy) }
+    .onChange(of: isSelecting) { _, selecting in if !selecting { selectedDate = nil } }
     .frame(height: 210)
     .accessibilityLabel("Daily active calories with a seven-day average")
   }
@@ -266,10 +269,24 @@ private struct ActiveCaloriesSection: View {
        let calories = day.calories {
       RuleMark(x: .value("Selected date", day.date, unit: .day))
         .foregroundStyle(.tertiary)
-        .annotation(position: .top, alignment: .leading) {
+        .annotation(
+          position: .top, alignment: .leading, spacing: 0,
+          overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))
+        ) {
           selectionCallout(day: day, calories: calories)
         }
     }
+  }
+
+  private func selectionGesture(_ proxy: ChartProxy) -> some Gesture {
+    LongPressGesture(minimumDuration: 0.25)
+      .sequenced(before: DragGesture(minimumDistance: 0))
+      .updating($isSelecting) { _, state, _ in state = true }
+      .onChanged { value in
+        if case let .second(true, drag?) = value {
+          proxy.selectXValue(at: drag.location.x)
+        }
+      }
   }
 
   private func selectionCallout(day: ActiveCaloriesDay, calories: Double) -> some View {
@@ -283,7 +300,7 @@ private struct ActiveCaloriesSection: View {
     }
     .font(.caption2)
     .padding(6)
-    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 6))
+    .background(Color(uiColor: .systemGroupedBackground), in: RoundedRectangle(cornerRadius: 6))
   }
 
   @ViewBuilder
