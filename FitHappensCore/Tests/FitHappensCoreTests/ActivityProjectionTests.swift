@@ -24,8 +24,10 @@ struct ActivityProjectionTests {
       id: UUID(), start: strengthDay, end: strengthDay.addingTimeInterval(3_600), distanceMeters: 1_609.344
     )
     let completion = Completion(id: UUID(), workoutKey: "A", completedAt: strengthDay)
+    let distance = HealthDailyDistance(date: strengthDay, meters: 1_609.344)
     let days = ActivityProjection.calendarDays(
-      now: now, calendar: calendar, completions: [completion], strengthWorkouts: [], walkingWorkouts: [walk]
+      now: now, calendar: calendar, completions: [completion], strengthWorkouts: [], walkingWorkouts: [walk],
+      walkingDistances: [distance]
     )
 
     #expect(days.count == 28)
@@ -82,6 +84,35 @@ struct ActivityProjectionTests {
     #expect(day.walkingMiles == nil)
   }
 
+  @Test func dailyDistanceShowsAllWalkingWithoutChangingRecordedWalkMark() {
+    let calendar = makeCalendar()
+    let now = makeDate(calendar, day: 18, hour: 12)
+    let distanceDate = makeDate(calendar, day: 17, hour: 8)
+    let distance = HealthDailyDistance(date: distanceDate, meters: 12 * 1_609.344)
+
+    let day = ActivityProjection.calendarDays(
+      now: now, calendar: calendar, completions: [], strengthWorkouts: [], walkingWorkouts: [],
+      walkingDistances: [distance]
+    )[22]
+
+    #expect(day.training == .neither)
+    #expect(day.walkingMiles == 12)
+  }
+
+  @Test func distanceBelowDisplayedPrecisionShowsNoMiles() {
+    let calendar = makeCalendar()
+    let now = makeDate(calendar, day: 18, hour: 12)
+    let distanceDate = makeDate(calendar, day: 17, hour: 8)
+    let distance = HealthDailyDistance(date: distanceDate, meters: 80)
+
+    let day = ActivityProjection.calendarDays(
+      now: now, calendar: calendar, completions: [], strengthWorkouts: [], walkingWorkouts: [],
+      walkingDistances: [distance]
+    )[22]
+
+    #expect(day.walkingMiles == nil)
+  }
+
   @Test func activeCaloriesBucketsUseBriefEdgesAndTreatZeroAsUntinted() {
     #expect(ActivityProjection.activeCaloriesBucket(nil) == 0)
     #expect(ActivityProjection.activeCaloriesBucket(0) == 0)
@@ -116,29 +147,37 @@ struct ActivityProjectionTests {
       HealthActiveCalories(date: makeDate(calendar, day: 23, hour: 8), calories: 300),
       HealthActiveCalories(date: makeDate(calendar, day: 24, hour: 8), calories: 400)
     ]
+    let distances = [
+      HealthDailyDistance(date: makeDate(calendar, day: 21, hour: 8), meters: 100 * 1_609.344),
+      HealthDailyDistance(date: makeDate(calendar, day: 22, hour: 8), meters: 1 * 1_609.344),
+      HealthDailyDistance(date: makeDate(calendar, day: 23, hour: 8), meters: 2 * 1_609.344),
+      HealthDailyDistance(date: makeDate(calendar, day: 24, hour: 8), meters: 3 * 1_609.344)
+    ]
     let summary = try #require(ActivityProjection.weeklySummary(
       now: tuesday, calendar: calendar, completions: [], strengthWorkouts: [], walkingWorkouts: [],
-      activeCalories: calories
+      walkingDistances: distances, activeCalories: calories
     ))
     #expect(summary.activeCalories == 900)
+    #expect(summary.walkingMiles == 6)
     #expect(summary.calorieChangePercent == 50)
 
     let sunday = try #require(ActivityProjection.weeklySummary(
       now: makeDate(calendar, day: 22, hour: 12), calendar: calendar, completions: [], strengthWorkouts: [],
-      walkingWorkouts: [], activeCalories: calories
+      walkingWorkouts: [], walkingDistances: distances, activeCalories: calories
     ))
     #expect(sunday.activeCalories == 200)
+    #expect(sunday.walkingMiles == 1)
     #expect(sunday.calorieChangePercent == 100)
 
     let noPriorWeek = try #require(ActivityProjection.weeklySummary(
       now: tuesday, calendar: calendar, completions: [], strengthWorkouts: [], walkingWorkouts: [],
-      activeCalories: Array(calories.suffix(3))
+      walkingDistances: distances, activeCalories: Array(calories.suffix(3))
     ))
     #expect(noPriorWeek.calorieChangePercent == nil)
 
     let noCurrentWeekData = try #require(ActivityProjection.weeklySummary(
       now: tuesday, calendar: calendar, completions: [], strengthWorkouts: [], walkingWorkouts: [],
-      activeCalories: Array(calories.prefix(3))
+      walkingDistances: distances, activeCalories: Array(calories.prefix(3))
     ))
     #expect(noCurrentWeekData.activeCalories == nil)
     #expect(noCurrentWeekData.calorieChangePercent == nil)

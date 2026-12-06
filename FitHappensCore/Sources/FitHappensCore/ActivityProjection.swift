@@ -97,13 +97,18 @@ public enum ActivityProjection {
   public static func calendarDays(
     now: Date, calendar: Calendar, completions: [Completion],
     strengthWorkouts: [HealthWorkout], walkingWorkouts: [HealthWalkingWorkout],
-    activeCalories: [HealthActiveCalories] = []
+    walkingDistances: [HealthDailyDistance] = [], activeCalories: [HealthActiveCalories] = []
   ) -> [ActivityDay] {
     guard let currentWeek = calendar.dateInterval(of: .weekOfYear, for: now),
           let firstDay = calendar.date(byAdding: .weekOfYear, value: -3, to: currentWeek.start)
     else {
       return []
     }
+
+    let milesByDay = Dictionary(
+      walkingDistances.map { (calendar.startOfDay(for: $0.date), $0.meters / metersPerMile) },
+      uniquingKeysWith: { _, latest in latest }
+    )
 
     return (0..<calendarDayCount).compactMap { offset in
       guard let day = calendar.date(byAdding: .day, value: offset, to: firstDay) else {
@@ -117,8 +122,8 @@ public enum ActivityProjection {
         calendar.isDate($0.start, inSameDayAs: day)
       }
       let walks = isFuture ? [] : walkingWorkouts.filter { calendar.isDate($0.start, inSameDayAs: day) }
-      let recordedDistances = walks.compactMap(\.distanceMeters)
-      let miles = recordedDistances.isEmpty ? nil : recordedDistances.reduce(0, +) / metersPerMile
+      let dailyMiles = isFuture ? nil : milesByDay[calendar.startOfDay(for: day)]
+      let miles = dailyMiles.flatMap { ($0 * 10).rounded() > 0 ? $0 : nil }
       let hasStrength = completionsToday || healthStrengthToday
       let hasWalking = !walks.isEmpty
       let training: ActivityDay.Training = switch (hasStrength, hasWalking) {
@@ -176,7 +181,8 @@ public enum ActivityProjection {
 
   public static func weeklySummary(
     now: Date, calendar: Calendar, completions: [Completion], strengthWorkouts: [HealthWorkout],
-    walkingWorkouts: [HealthWalkingWorkout], activeCalories: [HealthActiveCalories]
+    walkingWorkouts: [HealthWalkingWorkout], walkingDistances: [HealthDailyDistance] = [],
+    activeCalories: [HealthActiveCalories]
   ) -> ActivityWeeklySummary? {
     guard let week = calendar.dateInterval(of: .weekOfYear, for: now) else {
       return nil
@@ -199,12 +205,9 @@ public enum ActivityProjection {
       + strengthWorkouts.filter {
         inRange($0.start, week.start, currentEnd) && !currentCompletionIDs.contains($0.id)
       }.count
-    let currentMiles = walkingWorkouts.compactMap { workout -> Double? in
-      guard inRange(workout.start, week.start, currentEnd) else {
-        return nil
-      }
-      return workout.distanceMeters.map { $0 / metersPerMile }
-    }.reduce(0, +)
+    let currentMiles = walkingDistances
+      .filter { inRange($0.date, week.start, currentEnd) }
+      .reduce(0) { $0 + $1.meters / metersPerMile }
     let previousTotal = previousCalories.reduce(0) { $0 + $1.calories }
     let currentTotal = currentCalories.isEmpty ? nil : currentCalories.reduce(0) { $0 + $1.calories }
     let change: Int? = if let currentTotal, !previousCalories.isEmpty, previousTotal != 0 {
