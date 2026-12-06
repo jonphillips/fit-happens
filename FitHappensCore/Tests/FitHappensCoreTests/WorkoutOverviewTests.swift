@@ -4,6 +4,24 @@ import SQLiteData
 import Testing
 
 struct WorkoutOverviewTests {
+  @Test func nextWorkoutOverviewCarriesTheProgramIntervalWalkWhenPresent() {
+    let walk = IntervalWalkPlan(
+      name: "City intervals", warmupMinutes: 5, fastMinutes: 3,
+      easyMinutes: 3, rounds: 5, cooldownMinutes: 5, notes: "Stay relaxed"
+    )
+    let workout = CurrentWorkout(key: "A", exerciseKeys: [], prescriptions: [:])
+    let withWalk = WorkoutOverview.make(
+      program: CurrentProgram(exercises: [], workouts: [workout], intervalWalk: walk),
+      latestCompletion: nil
+    )
+    let withoutWalk = WorkoutOverview.make(
+      program: CurrentProgram(exercises: [], workouts: [workout]), latestCompletion: nil
+    )
+
+    #expect(withWalk?.intervalWalk == IntervalWalkOverview.make(walk))
+    #expect(withoutWalk?.intervalWalk == nil)
+  }
+
   @Test func overviewUsesCanonicalProgramAndOmitsRetiredExercises() throws {
     let chosenBenchID = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
     let duplicateBenchID = UUID(uuidString: "00000000-0000-0000-0000-000000000002")!

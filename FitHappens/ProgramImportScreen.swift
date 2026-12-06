@@ -71,12 +71,7 @@ struct ProgramImportScreen: View {
       }
       if let walk = overview.intervalWalk {
         Section {
-          Text(walk.name).font(.headline)
-          Text(walk.planText).foregroundStyle(.secondary)
-          Text(walk.totalMinutesText)
-          if let notes = walk.notes {
-            Text(notes).font(.subheadline).foregroundStyle(.secondary)
-          }
+          IntervalWalkDetails(walk: walk)
           IntervalWalkWatchControls(
             plan: walk.plan,
             lastSentFingerprint: model.lastSentIntervalWalkFingerprint,

@@ -80,6 +80,19 @@ struct WorkoutScreen: View {
       }
 
       CompleteWorkoutRow(action: model.completeWorkoutButtonTapped)
+      if let walk = overview.intervalWalk { intervalWalkSection(walk) }
+    }
+  }
+
+  private func intervalWalkSection(_ walk: IntervalWalkOverview) -> some View {
+    Section {
+      IntervalWalkDetails(walk: walk)
+    } header: {
+      Text("Interval walk")
+    } footer: {
+      if !model.hasSentIntervalWalk {
+        Text("Send it to your Watch from Program")
+      }
     }
   }
 }

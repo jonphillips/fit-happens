@@ -2,6 +2,7 @@ import CryptoKit
 import Dependencies
 import FitHappensCore
 import HealthKit
+import Sharing
 import SwiftUI
 import WatchConnectivity
 import WorkoutKit
@@ -128,5 +129,12 @@ enum IntervalWalkFingerprint {
   private static func append(_ value: UInt64, to data: inout Data) {
     var bigEndian = value.bigEndian
     withUnsafeBytes(of: &bigEndian) { data.append(contentsOf: $0) }
+  }
+}
+
+extension SharedKey where Self == AppStorageKey<String?>.Default {
+  /// The fingerprint of the interval walk last sent to the Watch. Program writes it; Next Workout reads it.
+  static var lastSentIntervalWalkFingerprint: Self {
+    Self[.appStorage("fitHappensLastSentIntervalWalkFingerprint"), default: nil]
   }
 }
