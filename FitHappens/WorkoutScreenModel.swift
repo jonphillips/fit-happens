@@ -15,6 +15,7 @@ final class WorkoutScreenModel {
   @ObservationIgnored @FetchAll(Exercise.all) private var exercises
   @ObservationIgnored @FetchAll(Workout.all) private var workouts
   @ObservationIgnored @FetchAll(WorkoutItem.all) private var workoutItems
+  @ObservationIgnored @FetchAll(IntervalWalk.all) private var intervalWalks
   @ObservationIgnored @FetchAll(
     Completion.order { ($0.completedAt.desc(), $0.id.desc()) }.limit(20)
   ) private var completionHistory
@@ -24,15 +25,22 @@ final class WorkoutScreenModel {
   ) private var latestProgramRevisions
   @ObservationIgnored @Shared(.appStorage("fitHappensDeclinedHealthWorkouts"))
   private var declinedWorkoutEndDatesRaw = ""
+  @ObservationIgnored @Shared(.appStorage("fitHappensLastSentIntervalWalkFingerprint"))
+  private var storedIntervalWalkFingerprint: String? = nil
 
   private(set) var recentStrengthWorkouts: [HealthWorkout] = []
   private(set) var healthReadAccess: HealthReadAccess?
 
   var currentProgram: CurrentProgram? {
     withErrorReporting {
-      try CurrentProgramQuery.make(exerciseRows: exercises, workoutRows: workouts, itemRows: workoutItems)
+      try CurrentProgramQuery.make(
+        exerciseRows: exercises, workoutRows: workouts, itemRows: workoutItems,
+        intervalWalkRows: intervalWalks
+      )
     }
   }
+
+  var hasSentIntervalWalk: Bool { storedIntervalWalkFingerprint != nil }
 
   var overview: WorkoutOverview? {
     guard let currentProgram else {

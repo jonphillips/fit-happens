@@ -3,6 +3,12 @@
 History, newest first. The PR that completes a dispatch adds its entry naming its branch
 (jon-platform ADR-0005 D5). No dispatch reads this file.
 
+## 2026-12-06 — The interval walk shows on Next Workout (`effort/walking-in-full-dispatch-2`)
+
+- **Result:** Next Workout now shows the program interval walk below Complete Workout, using the same details view as Program and a first-send hint until a walk has been sent to Watch. The walk remains separate from workout completion and rotation.
+- **Verification:** Ran against 0e2fce3 (NOT pushed: no upstream branch). Passed: ./scripts/check-drift.sh; xcodebuild -project FitHappens.xcodeproj -scheme FitHappens -destination generic/platform=iOS Simulator -skipMacroValidation -onlyUsePackageVersionsFromResolvedFile -derivedDataPath .build/DerivedData -clonedSourcePackagesDirPath .build/SourcePackages build; xcodebuild -resolvePackageDependencies -project FitHappens.xcodeproj -scheme FitHappens; swift test --package-path FitHappensInboxKit; swift test --package-path FitHappensMCP; swift test --package-path FitHappensCore; swiftlint lint --strict --quiet. Failed: none. SwiftLint passed; Core 100 tests, FitHappensMCP 9 tests, and FitHappensInboxKit 1 test passed; simulator build succeeded.
+- **Owed:** walking-in-full Dispatch 2's device gate, in [device-passes.md](device-passes.md).
+
 ## 2026-12-06 — Daily miles count all walking (`effort/walking-in-full`)
 
 - **Result:** Activity reads daily HealthKit distance for calendar miles and the weekly sum; recorded walking workouts still determine the walk icon.

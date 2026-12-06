@@ -40,7 +40,7 @@ walks and body weight from the last 365 days, so a chat can weigh them. It's der
 each write, read only by the chat helper, and never read back by the app, which still reads Health on
 demand.
 
-*Amended 2026-12-06, Jon's call ([walking-in-full](../efforts/walking-in-full.md)):* the Activity calendar's
+*Amended 2026-12-06, Jon's call ([walking-in-full](../efforts/archive/walking-in-full.md)):* the Activity calendar's
 miles, and the weekly summary's, are each day's **total** walking + running distance, summed by a daily
 statistics query, which merges the iPhone's and the Watch's samples so nothing is counted twice. Incidental
 walking now counts toward miles. A walking *workout* still decides the walk icon, and the chat export's walks
