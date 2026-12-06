@@ -257,7 +257,7 @@ private struct ActiveCaloriesSection: View {
     }
     .chartXSelection(value: $selectedDate)
     .chartGesture { proxy in selectionGesture(proxy) }
-    .onChange(of: isSelecting) { _, selecting in selectedDate = selecting ? selectedDate : nil }
+    .onChange(of: isSelecting) { _, selecting in if !selecting { selectedDate = nil } }
     .frame(height: 210)
     .accessibilityLabel("Daily active calories with a seven-day average")
   }
