@@ -403,7 +403,7 @@ private struct CalendarDayCell: View {
     guard let miles = day.walkingMiles else {
       return [date, activity, calories].compactMap { $0 }.joined(separator: ", ")
     }
-    return [date, activity, "\(miles.formatted(.number.precision(.fractionLength(1)))) miles", calories]
+    return [date, activity, "\(miles.formatted(.number.precision(.fractionLength(1)))) miles walked", calories]
       .compactMap { $0 }.joined(separator: ", ")
   }
 

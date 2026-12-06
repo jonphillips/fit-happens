@@ -17,6 +17,9 @@ enum HealthKitClient {
       bodyMassSamples: { start, end in try await store.bodyMassSamples(start: start, end: end) },
       activeCalories: { start, end, calendar in
         try await store.activeCalories(start: start, end: end, calendar: calendar)
+      },
+      walkingDistance: { start, end, calendar in
+        try await store.walkingDistance(start: start, end: end, calendar: calendar)
       }
     )
   }
@@ -175,6 +178,34 @@ private actor HealthStore {
         return
       }
       days.append(HealthActiveCalories(date: statistics.startDate, calories: total))
+    }
+    return days
+  }
+
+  func walkingDistance(
+    start: Date, end: Date, calendar: Calendar
+  ) async throws -> [HealthDailyDistance] {
+    guard HKHealthStore.isHealthDataAvailable() else {
+      return []
+    }
+    let type = HKQuantityType(.distanceWalkingRunning)
+    let predicate = HKSamplePredicate.quantitySample(
+      type: type,
+      predicate: HKQuery.predicateForSamples(withStart: start, end: end, options: [.strictStartDate])
+    )
+    let descriptor = HKStatisticsCollectionQueryDescriptor(
+      predicate: predicate,
+      options: .cumulativeSum,
+      anchorDate: calendar.startOfDay(for: start),
+      intervalComponents: DateComponents(day: 1)
+    )
+    let collection = try await descriptor.result(for: store)
+    var days: [HealthDailyDistance] = []
+    collection.enumerateStatistics(from: start, to: end) { statistics, _ in
+      guard let total = statistics.sumQuantity()?.doubleValue(for: .meter()) else {
+        return
+      }
+      days.append(HealthDailyDistance(date: statistics.startDate, meters: total))
     }
     return days
   }
