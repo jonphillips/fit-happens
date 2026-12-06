@@ -25,8 +25,8 @@ final class WorkoutScreenModel {
   ) private var latestProgramRevisions
   @ObservationIgnored @Shared(.appStorage("fitHappensDeclinedHealthWorkouts"))
   private var declinedWorkoutEndDatesRaw = ""
-  @ObservationIgnored @Shared(.appStorage("fitHappensLastSentIntervalWalkFingerprint"))
-  private var storedIntervalWalkFingerprint: String? = nil
+  @ObservationIgnored @Shared(.lastSentIntervalWalkFingerprint)
+  private var storedIntervalWalkFingerprint
 
   private(set) var recentStrengthWorkouts: [HealthWorkout] = []
   private(set) var healthReadAccess: HealthReadAccess?

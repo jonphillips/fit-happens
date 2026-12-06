@@ -85,12 +85,13 @@ struct WorkoutScreen: View {
   }
 
   private func intervalWalkSection(_ walk: IntervalWalkOverview) -> some View {
-    Section("Interval walk") {
+    Section {
       IntervalWalkDetails(walk: walk)
+    } header: {
+      Text("Interval walk")
+    } footer: {
       if !model.hasSentIntervalWalk {
         Text("Send it to your Watch from Program")
-          .font(.footnote)
-          .foregroundStyle(.secondary)
       }
     }
   }

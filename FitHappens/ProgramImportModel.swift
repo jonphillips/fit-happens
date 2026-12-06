@@ -44,8 +44,8 @@ final class ProgramImportModel {
   @ObservationIgnored @FetchAll(Workout.all) private var workouts
   @ObservationIgnored @FetchAll(WorkoutItem.all) private var workoutItems
   @ObservationIgnored @FetchAll(IntervalWalk.all) private var intervalWalks
-  @ObservationIgnored @Shared(.appStorage("fitHappensLastSentIntervalWalkFingerprint"))
-  private var storedIntervalWalkFingerprint: String? = nil
+  @ObservationIgnored @Shared(.lastSentIntervalWalkFingerprint)
+  private var storedIntervalWalkFingerprint
   @ObservationIgnored @FetchAll(
     Completion.order { ($0.completedAt.desc(), $0.id.desc()) }.limit(1)
   ) private var completions
