@@ -32,13 +32,16 @@ program.*
 - When Apple Health has a strength workout since the last completion that isn't linked yet, the app
   offers to mark the next workout done with that workout's time (ADR-0004). This makes the Watch session Jon
   already starts the usual path to completion.
+- When the program has an interval walk, it shows below **Complete Workout**, view-only, whichever
+  workout is next (*added 2026-12-06*). Completing the workout doesn't complete the walk.
 - No toolbar.
 
 ### 2. Activity (read-only, plus one way to fix a mistake)
 
 "What have I been doing physically over the last few weeks?" with no extra logging:
 
-- A four-week calendar: strength days, recorded-walk days, both, neither.
+- A four-week calendar: strength days, recorded-walk days, both, neither, and each day's miles
+  from all walking, recorded or not (*amended 2026-12-06*).
 - The latest body weight.
 - One strength progression line (e.g. bench today vs. 90 days ago).
 - A **Fix a workout** row that opens the list of completed workouts, for changing a date or undoing
