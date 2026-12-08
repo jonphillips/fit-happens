@@ -139,6 +139,67 @@ struct ChatExportTests {
     #expect(export.program.lastCompletion?.date == yearAgo)
     #expect(export.program.nextWorkoutKey == "B")
   }
+
+  @Test func builderExportsDailyActivityWithPhoneCalendarDaysAndRoundedValues() throws {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = try #require(TimeZone(identifier: "America/Los_Angeles"))
+    let previousDay = try #require(calendar.date(from: DateComponents(
+      year: 2026, month: 6, day: 10, hour: 23, minute: 30
+    )))
+    let generatedAt = try #require(calendar.date(from: DateComponents(year: 2026, month: 6, day: 11, hour: 1)))
+    let currentDay = try #require(calendar.date(from: DateComponents(
+      year: 2026, month: 6, day: 11, hour: 0, minute: 30
+    )))
+    let export = FitHappensChatExportBuilder.make(
+      program: CurrentProgram(exercises: [], workouts: []), completions: [], completionItems: [],
+      exercises: [], walks: [], bodyMass: [],
+      walkingDistances: [
+        HealthDailyDistance(date: previousDay, meters: 2.346 * 1_609.344),
+        HealthDailyDistance(date: currentDay, meters: 3.456 * 1_609.344)
+      ],
+      activeCalories: [HealthActiveCalories(date: previousDay, calories: 412.6)],
+      generatedAt: generatedAt, device: "iPhone", calendar: calendar
+    )
+
+    #expect(export.dailyActivity == [
+      ChatDailyActivity(day: "2026-06-10", miles: 2.35, activeCalories: 413),
+      ChatDailyActivity(day: "2026-06-11", miles: 3.46, activeCalories: nil, partial: true)
+    ])
+    let encoded = String(decoding: try export.encoded(), as: UTF8.self)
+    #expect(encoded.contains("\"day\":\"2026-06-10\",\"miles\":2.35"))
+    #expect(!encoded.contains("\"partial\":false"))
+    #expect(encoded.contains("\"day\":\"2026-06-11\""))
+    #expect(encoded.contains("\"partial\":true"))
+  }
+
+  @Test func versionOneExportWithoutDailyActivityStillDecodesAndProjectsEmptyDays() throws {
+    let export = FitHappensChatExport(
+      generatedAt: Date(timeIntervalSince1970: 1_790_000_000), device: "iPhone",
+      program: ChatProgram(workouts: [], exercises: [], retiredExercises: [], nextWorkoutKey: nil, lastCompletion: nil),
+      completions: [], walks: [], bodyMass: []
+    )
+    let object = try #require(JSONSerialization.jsonObject(with: export.encoded()) as? [String: Any])
+    var legacy = object
+    legacy.removeValue(forKey: "dailyActivity")
+    let data = try JSONSerialization.data(withJSONObject: legacy)
+    let decoded = try FitHappensChatExport.decode(data)
+    #expect(decoded.dailyActivity == nil)
+    #expect(FitHappensChatProjection.activity(decoded, days: 90).days.isEmpty)
+  }
+
+  @Test func activityProjectionFiltersDailyRowsByDayWindow() throws {
+    let generatedAt = ISO8601DateFormatter().date(from: "2026-11-19T12:00:00Z")!
+    let export = FitHappensChatExport(
+      generatedAt: generatedAt, device: "iPhone",
+      program: ChatProgram(workouts: [], exercises: [], retiredExercises: [], nextWorkoutKey: nil, lastCompletion: nil),
+      completions: [], walks: [], bodyMass: [], dailyActivity: [
+        ChatDailyActivity(day: "2026-11-01", miles: 1, activeCalories: 100),
+        ChatDailyActivity(day: "2026-11-10", miles: 2, activeCalories: 200),
+        ChatDailyActivity(day: "2026-11-19", miles: 3, activeCalories: 300, partial: true)
+      ]
+    )
+    #expect(FitHappensChatProjection.activity(export, days: 10).days.map(\.day) == ["2026-11-10", "2026-11-19"])
+  }
 }
 
 struct IntervalWalkExportTests {

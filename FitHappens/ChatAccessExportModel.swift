@@ -68,6 +68,13 @@ private struct ChatExportRows: Sendable {
   }
 }
 
+private struct ChatAccessHealthReadings: Sendable {
+  var walks: [HealthWalkingWorkout]
+  var bodyMass: [HealthBodyMass]
+  var walkingDistances: [HealthDailyDistance]
+  var activeCalories: [HealthActiveCalories]
+}
+
 @MainActor
 @Observable
 final class ChatAccessExportModel {
@@ -182,7 +189,7 @@ final class ChatAccessExportModel {
 
   private func encodeExport(
     rows: ChatExportRows,
-    health: (walks: [HealthWalkingWorkout], bodyMass: [HealthBodyMass]),
+    health: ChatAccessHealthReadings,
     generatedAt: Date
   ) async throws -> Data {
     let device = UIDevice.current.model
@@ -195,6 +202,7 @@ final class ChatAccessExportModel {
       let export = FitHappensChatExportBuilder.make(
         program: program, completions: rows.completions, completionItems: rows.completionItems,
         exercises: rows.exercises, walks: health.walks, bodyMass: health.bodyMass,
+        walkingDistances: health.walkingDistances, activeCalories: health.activeCalories,
         generatedAt: generatedAt, device: device, calendar: calendar
       )
       try Task.checkCancellation()
@@ -209,13 +217,16 @@ final class ChatAccessExportModel {
 
   private func readHealth(
     from start: Date, through end: Date
-  ) async -> (walks: [HealthWalkingWorkout], bodyMass: [HealthBodyMass]) {
-    do {
-      async let walks = healthClient.walkingWorkouts(start, end)
-      async let bodyMass = healthClient.bodyMassSamples(start, end)
-      return try await (walks, bodyMass)
-    } catch {
-      return ([], [])
-    }
+  ) async -> ChatAccessHealthReadings {
+    let calendar = Calendar.current
+    async let walks = try? healthClient.walkingWorkouts(start, end)
+    async let bodyMass = try? healthClient.bodyMassSamples(start, end)
+    async let walkingDistances = try? healthClient.walkingDistance(start, end, calendar)
+    async let activeCalories = try? healthClient.activeCalories(start, end, calendar)
+    let values = await (walks, bodyMass, walkingDistances, activeCalories)
+    return ChatAccessHealthReadings(
+      walks: values.0 ?? [], bodyMass: values.1 ?? [],
+      walkingDistances: values.2 ?? [], activeCalories: values.3 ?? []
+    )
   }
 }
