@@ -71,6 +71,7 @@ private struct ChatExportRows: Sendable {
 private struct ChatAccessHealthReadings: Sendable {
   var walks: [HealthWalkingWorkout]
   var bodyMass: [HealthBodyMass]
+  var waist: [HealthWaist]
   var walkingDistances: [HealthDailyDistance]
   var activeCalories: [HealthActiveCalories]
 }
@@ -202,6 +203,7 @@ final class ChatAccessExportModel {
       let export = FitHappensChatExportBuilder.make(
         program: program, completions: rows.completions, completionItems: rows.completionItems,
         exercises: rows.exercises, walks: health.walks, bodyMass: health.bodyMass,
+        waist: health.waist,
         walkingDistances: health.walkingDistances, activeCalories: health.activeCalories,
         generatedAt: generatedAt, device: device, calendar: calendar
       )
@@ -221,12 +223,13 @@ final class ChatAccessExportModel {
     let calendar = Calendar.current
     async let walks = try? healthClient.walkingWorkouts(start, end)
     async let bodyMass = try? healthClient.bodyMassSamples(start, end)
+    async let waist = try? healthClient.waistSamples(start, end)
     async let walkingDistances = try? healthClient.walkingDistance(start, end, calendar)
     async let activeCalories = try? healthClient.activeCalories(start, end, calendar)
-    let values = await (walks, bodyMass, walkingDistances, activeCalories)
+    let values = await (walks, bodyMass, waist, walkingDistances, activeCalories)
     return ChatAccessHealthReadings(
-      walks: values.0 ?? [], bodyMass: values.1 ?? [],
-      walkingDistances: values.2 ?? [], activeCalories: values.3 ?? []
+      walks: values.0 ?? [], bodyMass: values.1 ?? [], waist: values.2 ?? [],
+      walkingDistances: values.3 ?? [], activeCalories: values.4 ?? []
     )
   }
 }

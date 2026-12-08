@@ -10,6 +10,7 @@ import SwiftUI
 final class WorkoutScreenModel {
   @ObservationIgnored @Dependency(\.defaultDatabase) private var database
   @ObservationIgnored @Dependency(\.date) private var date
+  @ObservationIgnored @Dependency(\.calendar) private var calendar
   @ObservationIgnored @Dependency(\.uuid) private var uuid
   @ObservationIgnored @Dependency(\.healthClient) private var healthClient
   @ObservationIgnored @FetchAll(Exercise.all) private var exercises
@@ -26,9 +27,14 @@ final class WorkoutScreenModel {
   private var dismissedWorkoutEndDatesRaw
   @ObservationIgnored @Shared(.lastSentIntervalWalkFingerprint)
   private var storedIntervalWalkFingerprint
+  @ObservationIgnored @Shared(.waistSkippedWeek)
+  private var skippedWaistWeek: String?
 
   private(set) var recentStrengthWorkouts: [HealthWorkout] = []
   private(set) var healthReadAccess: HealthReadAccess?
+  private(set) var latestWaist: HealthWaist?
+  private(set) var didReadWaist = false
+  private(set) var waistEntryModel: WaistEntryModel?
 
   var currentProgram: CurrentProgram? {
     withErrorReporting {
@@ -40,6 +46,11 @@ final class WorkoutScreenModel {
   }
 
   var hasSentIntervalWalk: Bool { storedIntervalWalkFingerprint != nil }
+  var isWaistDue: Bool {
+    didReadWaist && WaistCheckIn.isDue(
+      now: date.now, latestWaist: latestWaist, skippedWeek: skippedWaistWeek, calendar: calendar
+    )
+  }
 
   var overview: WorkoutOverview? {
     guard let currentProgram else {
@@ -74,11 +85,54 @@ final class WorkoutScreenModel {
         return
       }
       await refreshHealthWorkouts()
+      await refreshLatestWaist()
     } catch is CancellationError {
       return
     } catch {
       healthReadAccess = .failed(error.localizedDescription)
       recentStrengthWorkouts = []
+    }
+  }
+
+  func skipWaistThisWeek() {
+    guard let week = WaistCheckIn.weekStart(containing: date.now, calendar: calendar) else {
+      return
+    }
+    $skippedWaistWeek.withLock { $0 = WaistCheckIn.dayString(for: week, calendar: calendar) }
+    waistEntryModel = nil
+  }
+
+  func waistSaveButtonTapped() async {
+    guard let waistEntryModel, let saved = await waistEntryModel.saveButtonTapped() else {
+      return
+    }
+    latestWaist = saved
+    didReadWaist = true
+    self.waistEntryModel = nil
+  }
+
+  func refreshLatestWaist() async {
+    guard healthReadAccess == .ready else {
+      return
+    }
+    do {
+      latestWaist = try await healthClient.latestWaist()
+      didReadWaist = true
+      updateWaistEntryModel()
+    } catch {
+      latestWaist = nil
+      didReadWaist = false
+      waistEntryModel = nil
+    }
+  }
+
+  private func updateWaistEntryModel() {
+    if isWaistDue {
+      if waistEntryModel == nil {
+        waistEntryModel = WaistEntryModel(initialInches: latestWaist?.inches ?? 36.0)
+      }
+    } else {
+      waistEntryModel = nil
     }
   }
 

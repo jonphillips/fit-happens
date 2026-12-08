@@ -1,3 +1,4 @@
+import Dependencies
 import FitHappensCore
 import HealthKit
 import OSLog
@@ -20,12 +21,24 @@ enum HealthKitClient {
       },
       walkingDistance: { start, end, calendar in
         try await store.walkingDistance(start: start, end: end, calendar: calendar)
+      },
+      latestWaist: { try await store.latestWaist() },
+      waistSamples: { start, end in try await store.waistSamples(start: start, end: end) },
+      saveWaist: { inches, date in
+        do {
+          try await store.saveWaist(inches: inches, date: date)
+        } catch let error as HKError where
+          error.code == .errorAuthorizationDenied || error.code == .errorAuthorizationNotDetermined
+        {
+          throw HealthWriteError.denied
+        }
       }
     )
   }
 }
 
 private actor HealthStore {
+  @Dependency(\.uuid) private var uuid
   private let store: HKHealthStore
   private let authorizationCoordinator: HealthAuthorizationCoordinator
 
@@ -50,7 +63,7 @@ private actor HealthStore {
       requestAuthorization: {
         healthLogger.notice("Health authorization request starting")
         do {
-          try await store.requestAuthorization(toShare: [], read: Self.readTypes)
+          try await store.requestAuthorization(toShare: Self.shareTypes, read: Self.readTypes)
           healthLogger.notice("Health authorization request returned")
         } catch {
           healthLogger.error(
@@ -65,14 +78,16 @@ private actor HealthStore {
   private static var readTypes: Set<HKObjectType> {
     [
       HKObjectType.workoutType(), HKQuantityType(.distanceWalkingRunning), HKQuantityType(.bodyMass),
-      HKQuantityType(.activeEnergyBurned)
+      HKQuantityType(.activeEnergyBurned), HKQuantityType(.waistCircumference)
     ]
   }
+
+  private static var shareTypes: Set<HKSampleType> { [HKQuantityType(.waistCircumference)] }
 
   private static func requestStatus(for store: HKHealthStore) async throws -> HKAuthorizationRequestStatus {
     let status = try await withCheckedThrowingContinuation {
       (continuation: CheckedContinuation<HKAuthorizationRequestStatus, Error>) in
-      store.getRequestStatusForAuthorization(toShare: [], read: readTypes) { status, error in
+      store.getRequestStatusForAuthorization(toShare: shareTypes, read: readTypes) { status, error in
         if let error {
           continuation.resume(throwing: error)
         } else {
@@ -154,6 +169,50 @@ private actor HealthStore {
     }
   }
 
+  func latestWaist() async throws -> HealthWaist? {
+    guard HKHealthStore.isHealthDataAvailable() else {
+      return nil
+    }
+    let type = HKQuantityType(.waistCircumference)
+    let descriptor = HKSampleQueryDescriptor(
+      predicates: [.quantitySample(type: type)],
+      sortDescriptors: [SortDescriptor(\.endDate, order: .reverse)], limit: 1
+    )
+    guard let sample = try await descriptor.result(for: store).first else {
+      return nil
+    }
+    return HealthWaist(inches: sample.quantity.doubleValue(for: .inch()), date: sample.endDate)
+  }
+
+  func waistSamples(start: Date, end: Date) async throws -> [HealthWaist] {
+    guard HKHealthStore.isHealthDataAvailable() else {
+      return []
+    }
+    let type = HKQuantityType(.waistCircumference)
+    let predicate = HKQuery.predicateForSamples(withStart: start, end: end, options: [.strictEndDate])
+    let descriptor = HKSampleQueryDescriptor(
+      predicates: [.quantitySample(type: type, predicate: predicate)],
+      sortDescriptors: [SortDescriptor(\.endDate)], limit: nil
+    )
+    return try await descriptor.result(for: store).map {
+      HealthWaist(inches: $0.quantity.doubleValue(for: .inch()), date: $0.endDate)
+    }
+  }
+
+  func saveWaist(inches: Double, date: Date) async throws {
+    guard HKHealthStore.isHealthDataAvailable() else {
+      throw HealthStoreError.unavailable
+    }
+    let type = HKQuantityType(.waistCircumference)
+    let quantity = HKQuantity(unit: .inch(), doubleValue: inches)
+    let sample = HKQuantitySample(
+      type: type, quantity: quantity, start: date, end: date,
+      metadata: [HKMetadataKeySyncIdentifier: uuid().uuidString, HKMetadataKeySyncVersion: 1,
+                 HKMetadataKeyWasUserEntered: true]
+    )
+    try await store.save(sample)
+  }
+
   func activeCalories(
     start: Date, end: Date, calendar: Calendar
   ) async throws -> [HealthActiveCalories] {
@@ -218,5 +277,9 @@ private actor HealthStore {
       limit: nil
     )
     return try await descriptor.result(for: store)
+  }
+
+  private enum HealthStoreError: Error {
+    case unavailable
   }
 }

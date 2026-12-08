@@ -181,10 +181,28 @@ struct ChatExportTests {
     let object = try #require(JSONSerialization.jsonObject(with: export.encoded()) as? [String: Any])
     var legacy = object
     legacy.removeValue(forKey: "dailyActivity")
+    legacy.removeValue(forKey: "waist")
     let data = try JSONSerialization.data(withJSONObject: legacy)
     let decoded = try FitHappensChatExport.decode(data)
     #expect(decoded.dailyActivity == nil)
     #expect(FitHappensChatProjection.activity(decoded, days: 90).days.isEmpty)
+    #expect(FitHappensChatProjection.activity(decoded, days: 90).waist.isEmpty)
+  }
+
+  @Test func builderExportsWaistInLocalDayOrderAndProjectionFindsLatest() throws {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = try #require(TimeZone(identifier: "America/Los_Angeles"))
+    let first = try #require(calendar.date(from: DateComponents(year: 2026, month: 6, day: 10, hour: 23, minute: 30)))
+    let correction = first.addingTimeInterval(3600)
+    let generatedAt = correction.addingTimeInterval(3600)
+    let export = FitHappensChatExportBuilder.make(
+      program: CurrentProgram(exercises: [], workouts: []), completions: [], completionItems: [],
+      exercises: [], walks: [], bodyMass: [],
+      waist: [HealthWaist(inches: 37.256, date: correction), HealthWaist(inches: 37, date: first)],
+      generatedAt: generatedAt, device: "iPhone", calendar: calendar
+    )
+    #expect(export.waist == [ChatWaist(day: "2026-06-10", inches: 37), ChatWaist(day: "2026-06-11", inches: 37.26)])
+    #expect(FitHappensChatProjection.activity(export).latestWaist == export.waist?.last)
   }
 
   @Test func activityProjectionFiltersDailyRowsByDayWindow() throws {
@@ -199,6 +217,22 @@ struct ChatExportTests {
       ]
     )
     #expect(FitHappensChatProjection.activity(export, days: 10).days.map(\.day) == ["2026-11-10", "2026-11-19"])
+  }
+
+  @Test func activityProjectionWindowsWaistButKeepsLatestFromTheWholeExport() throws {
+    let generatedAt = ISO8601DateFormatter().date(from: "2026-11-19T12:00:00Z")!
+    let export = FitHappensChatExport(
+      generatedAt: generatedAt, device: "iPhone",
+      program: ChatProgram(workouts: [], exercises: [], retiredExercises: [], nextWorkoutKey: nil, lastCompletion: nil),
+      completions: [], walks: [], bodyMass: [], waist: [
+        ChatWaist(day: "2026-11-01", inches: 38),
+        ChatWaist(day: "2026-11-11", inches: 37.5)
+      ]
+    )
+    #expect(FitHappensChatProjection.activity(export, days: 10).waist.map(\.day) == ["2026-11-11"])
+    let lastWeek = FitHappensChatProjection.activity(export, days: 7)
+    #expect(lastWeek.waist.isEmpty)
+    #expect(lastWeek.latestWaist == ChatWaist(day: "2026-11-11", inches: 37.5))
   }
 }
 

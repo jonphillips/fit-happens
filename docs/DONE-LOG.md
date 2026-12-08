@@ -3,6 +3,12 @@
 History, newest first. The PR that completes a dispatch adds its entry naming its branch
 (jon-platform ADR-0005 D5). No dispatch reads this file.
 
+## 2026-12-08 — Wednesday waist to Health (`effort/weekly-waist`)
+
+- **Result:** Added the Wednesday waist check-in on Next Workout, Apple Health reading and writing, Activity display and correction entry, and waist samples in the chat activity export.
+- **Verification:** Ran against ac3f6f4 (pushed to origin/effort/weekly-waist). Passed: xcodebuild -project FitHappens.xcodeproj -scheme FitHappens -destination generic/platform=iOS Simulator -skipMacroValidation -onlyUsePackageVersionsFromResolvedFile -derivedDataPath .build/DerivedData -clonedSourcePackagesDirPath .build/SourcePackages build; xcodebuild -resolvePackageDependencies -project FitHappens.xcodeproj -scheme FitHappens; swift test --package-path FitHappensInboxKit; swift test --package-path FitHappensMCP; swift test --package-path FitHappensCore; swiftlint lint --strict --quiet. Failed: none. The Core suite passed 111 tests; FitHappensMCP passed 9 tests; FitHappensInboxKit passed 1 test; SwiftLint and the iOS Simulator build passed.
+- **Owed:** weekly-waist's device gate, in [device-passes.md](device-passes.md).
+
 ## 2026-12-08 — A chat sees the Activity screen’s miles and calories (`effort/chat-sees-activity`)
 
 - **Result:** Added optional daily miles and active calorie totals to the v1 chat export, with phone-local day keys and partial-day marking. get_activity now returns the same daily totals, alongside the existing walks and body-weight data; older exports still decode.

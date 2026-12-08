@@ -26,7 +26,7 @@ which reverses a non-goal and would be the biggest piece of the app. Jon chose l
 active energy is read too, summed per day for the Activity calendar's tint and chart. It shipped in #52
 without this line.
 
-*Amended 2026-12-08, Jon's call ([weekly-waist](../efforts/weekly-waist.md)):* waist circumference is read **and
+*Amended 2026-12-08, Jon's call ([weekly-waist](../efforts/archive/weekly-waist.md)):* waist circumference is read **and
 written**. Jon enters it weekly on Next Workout, and the app saves it to Health rather than to its own database, so
 Health stays the one store and the app reads it back like body mass. It's the second write, and the only one before
 the scale. Both go in the existing authorization request.

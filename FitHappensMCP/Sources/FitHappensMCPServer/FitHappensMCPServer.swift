@@ -89,6 +89,8 @@ private struct ActivityResult: Encodable {
   var walks: [ChatWalk]
   var bodyMass: [ChatBodyMass]
   var latestBodyMass: ChatBodyMass?
+  var waist: [ChatWaist]
+  var latestWaist: ChatWaist?
   var message: String?
   var truncated: Bool
 }
@@ -136,7 +138,7 @@ public enum FitHappensMCPServer {
       },
       tool(
         "get_activity",
-        "Read daily miles and active calories, walks, and body weight from Apple Health, as Fit Happens shows them. Miles count all walking and running in a day; walks are the walking workouts within it. The newest day may be partial.",
+        "Read daily miles and active calories, walks, body weight, and waist circumference in inches from Apple Health, as Fit Happens shows them. Waist is entered weekly on Wednesdays. Miles count all walking and running in a day; walks are the walking workouts within it. The newest day may be partial.",
         properties: [
         "days": .object(["type": .string("integer"), "minimum": .integer(1), "maximum": .integer(365)]),
       ], required: []) { input in
@@ -148,9 +150,10 @@ public enum FitHappensMCPServer {
           device: snapshot.value.device, days: activity.days,
           walks: Array(activity.walks.suffix(120)),
           bodyMass: Array(activity.bodyMass.suffix(120)), latestBodyMass: activity.latestBodyMass,
-          message: activity.days.isEmpty && activity.walks.isEmpty && activity.bodyMass.isEmpty
+          waist: Array(activity.waist.suffix(120)), latestWaist: activity.latestWaist,
+          message: activity.days.isEmpty && activity.walks.isEmpty && activity.bodyMass.isEmpty && activity.waist.isEmpty
             ? "Nothing from Health yet." : nil,
-          truncated: activity.walks.count > 120 || activity.bodyMass.count > 120
+          truncated: activity.walks.count > 120 || activity.bodyMass.count > 120 || activity.waist.count > 120
         ))
       },
       tool("propose_program", "Stage a complete program for review in Fit Happens.", properties: [

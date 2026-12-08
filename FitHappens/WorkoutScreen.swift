@@ -26,6 +26,12 @@ struct WorkoutScreen: View {
           }
           Task { await model.screenAppeared() }
         }
+        .onChange(of: selectedTab) { _, tab in
+          guard tab == .workout else {
+            return
+          }
+          Task { await model.refreshLatestWaist() }
+        }
     }
   }
 
@@ -52,6 +58,19 @@ struct WorkoutScreen: View {
   private func workout(_ overview: WorkoutOverview) -> some View {
     List {
       WorkoutSummaryRow(overview: overview) { showingLastDone = true }
+
+      if model.isWaistDue {
+        Section("Waist this week") {
+          if let waistEntryModel = model.waistEntryModel {
+            WaistEntryControls(model: waistEntryModel)
+            Button("Save", systemImage: "checkmark.circle.fill") {
+              Task { await model.waistSaveButtonTapped() }
+            }
+            .disabled(!waistEntryModel.canSave)
+          }
+          Button("Not this week", role: .cancel) { model.skipWaistThisWeek() }
+        }
+      }
 
       HealthAccessSection(access: model.healthReadAccess) {
         Task { await model.connectToHealthButtonTapped() }
