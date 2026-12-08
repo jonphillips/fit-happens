@@ -46,6 +46,10 @@ statistics query, which merges the iPhone's and the Watch's samples so nothing i
 walking now counts toward miles. A walking *workout* still decides the walk icon, and the chat export's walks
 are still workouts with their own distance.
 
+*Amended 2026-12-08, Jon's call ([chat-sees-activity](../efforts/chat-sees-activity.md)):* the chat export also
+carries the daily totals: each day's walking + running miles and active calories, as the Activity screen shows them
+(ADR-0006 D3, amended the same day). Its walks are still workouts.
+
 ### D3 — Linking the Watch workout
 
 When the app comes forward and Health has a strength workout that ended in the last 12 hours,
