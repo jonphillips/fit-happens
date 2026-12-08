@@ -108,7 +108,7 @@ final class WorkoutScreenModel {
         }
       }
       $dismissedWorkoutEndDatesRaw.withLock {
-        $0 = HealthWorkoutDismissals.pruning($0, olderThan: windowStart)
+        $0 = HealthWorkoutDismissals.pruning($0, now: currentDate)
       }
     } catch is CancellationError {
       return

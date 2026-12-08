@@ -229,14 +229,12 @@ public enum StrengthWorkoutCandidate {
   ) -> Date {
     [latestCompletionAt, latestProgramRevisionAt]
       .compactMap { $0 }
-      .reduce(now.addingTimeInterval(-14 * 24 * 60 * 60), max)
+      .reduce(lookbackStart(now: now), max)
   }
 
-  /// Calendar days between the workout's start and `now`: 0 for today, 1 for yesterday.
-  public static func daysAgo(_ workout: HealthWorkout, now: Date, calendar: Calendar) -> Int {
-    let workoutDay = calendar.startOfDay(for: workout.start)
-    let today = calendar.startOfDay(for: now)
-    return calendar.dateComponents([.day], from: workoutDay, to: today).day ?? 0
+  /// The earliest a candidate can start, whatever the completions and revisions: 14 days before `now`.
+  public static func lookbackStart(now: Date) -> Date {
+    now.addingTimeInterval(-14 * 24 * 60 * 60)
   }
 
   public static func pick(

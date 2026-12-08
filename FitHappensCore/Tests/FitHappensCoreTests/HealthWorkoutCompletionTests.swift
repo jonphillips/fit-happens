@@ -74,6 +74,47 @@ struct HealthWorkoutCompletionTests {
 
     #expect(try currentOverview(in: database)?.workoutKey == "B")
   }
+
+  @Test func removedWorkoutStaysOutAfterTheLatestCompletionIsRemovedToo() throws {
+    let database = try databaseWithTwoWorkouts()
+    let day: TimeInterval = 24 * 60 * 60
+    let start = Date(timeIntervalSince1970: 10_000_000)
+    let classWorkout = healthWorkout(1, start: start.timeIntervalSince1970, end: start.timeIntervalSince1970 + 3_600)
+    let realWorkout = healthWorkout(
+      2, start: start.timeIntervalSince1970 + day, end: start.timeIntervalSince1970 + day + 3_600
+    )
+    var nextID = 50
+    func makeID() -> UUID {
+      defer { nextID += 1 }
+      return uuid(nextID)
+    }
+    _ = try database.write { connection in
+      try WorkoutHistoryOperations.completeFromHealth(
+        [classWorkout, realWorkout], now: start.addingTimeInterval(2 * day), dismissedWorkoutIDs: [],
+        makeID: makeID, in: connection
+      )
+    }
+    let completions = try database.read { try Completion.all.fetchAll($0).sorted { $0.completedAt < $1.completedAt } }
+
+    // Remove the class, then the real workout; the app opens in between and after.
+    let removedAt = start.addingTimeInterval(2 * day)
+    var dismissals = HealthWorkoutDismissals.dismiss(classWorkout.id, at: removedAt, in: "")
+    try database.write { try WorkoutHistoryOperations.remove(completions[0].id, in: $0) }
+    dismissals = HealthWorkoutDismissals.pruning(dismissals, now: removedAt.addingTimeInterval(day))
+    dismissals = HealthWorkoutDismissals.dismiss(realWorkout.id, at: removedAt.addingTimeInterval(day), in: dismissals)
+    try database.write { try WorkoutHistoryOperations.remove(completions[1].id, in: $0) }
+    let reopenedAt = removedAt.addingTimeInterval(2 * day)
+    dismissals = HealthWorkoutDismissals.pruning(dismissals, now: reopenedAt)
+
+    let recorded = try database.write { connection in
+      try WorkoutHistoryOperations.completeFromHealth(
+        [classWorkout, realWorkout], now: reopenedAt, dismissedWorkoutIDs: HealthWorkoutDismissals.ids(in: dismissals),
+        makeID: makeID, in: connection
+      )
+    }
+
+    #expect(recorded.isEmpty)
+  }
 }
 
 private func databaseWithTwoWorkouts() throws -> DatabaseQueue {

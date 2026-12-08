@@ -47,9 +47,7 @@ final class CompletionCorrectionsModel {
       return
     }
     $dismissedWorkoutEndDatesRaw.withLock {
-      $0 = HealthWorkoutDismissals.dismiss(
-        healthWorkoutID, endedAt: removed.completedAt, in: $0
-      )
+      $0 = HealthWorkoutDismissals.dismiss(healthWorkoutID, at: date.now, in: $0)
     }
   }
 }

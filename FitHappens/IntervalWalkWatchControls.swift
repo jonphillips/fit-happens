@@ -138,10 +138,3 @@ extension SharedKey where Self == AppStorageKey<String?>.Default {
     Self[.appStorage("fitHappensLastSentIntervalWalkFingerprint"), default: nil]
   }
 }
-
-extension SharedKey where Self == AppStorageKey<String>.Default {
-  /// Dismissed Health workouts. The storage key preserves earlier declined workouts.
-  static var dismissedHealthWorkouts: Self {
-    Self[.appStorage("fitHappensDeclinedHealthWorkouts"), default: ""]
-  }
-}
