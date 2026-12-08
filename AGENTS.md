@@ -24,8 +24,9 @@ Architect / executor, per jon-platform `AGENTS.md`.
 - **The program is data, not code.** It arrives only through the program contract (ADR-0002), by
   paste or by the chat-access inbox, and a human tap applies it.
 - **History snapshots what was prescribed**, not what was performed (ADR-0003).
-- **Health is read, never mirrored.** The one write is body mass from the scale (ADR-0004, ADR-0005).
+- **Health is read, never mirrored.** The writes are the weekly waist Jon enters and body mass from the
+  scale (ADR-0004, ADR-0005).
   The one copy is the chat export's walks, body weight, and daily miles and active calories
   (ADR-0006 D3).
 - **No AI inside the app.** Deliberation about the program happens in ChatGPT; the app stays dumb.
-- Units are pounds, app-wide.
+- Units are pounds, app-wide; waist is in inches.

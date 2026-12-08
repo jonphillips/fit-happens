@@ -93,6 +93,9 @@ The switch gates only chat access, and M4 decides how readings are gated.
   tell an interval walk from a stroll. The field is additive; the export stays version 1. Strength
   workouts from Health still stay out: a Watch workout becomes a completion (ADR-0004 D3, amended
   2026-12-08), which `get_history` carries.
+  *Amended 2026-12-08, Jon's call ([weekly-waist](../efforts/weekly-waist.md)):* the export gains an optional
+  `waist`: each waist circumference sample in inches, keyed by a local `yyyy-MM-dd` day. `get_activity` returns
+  them with `latestWaist`, so a chat weighs waist beside body weight. Additive; the export stays version 1.
 - **Written** on background and from a **Refresh** button beside the switch, through
   `ChatAccessExportWriter`, throttled to one per 15 minutes. Results report the export's age and are
   size-capped. "No export yet" tells Jon to open Fit Happens and tap Refresh.
