@@ -35,6 +35,9 @@ program.*
   and an off-program session is removed afterwards in **Fix a workout**.
 - When the program has an interval walk, it shows below **Complete Workout**, view-only, whichever
   workout is next (*added 2026-12-06*). Completing the workout doesn't complete the walk.
+- From Wednesday until it's done, a **Waist this week** section above the workout: last week's value
+  with − and +, **Save**, or **Not this week** (*added 2026-12-08*). Saving writes it to Apple Health
+  (ADR-0004 D1). It's a row in the app, not a notification.
 - No toolbar.
 
 ### 2. Activity (read-only, plus one way to fix a mistake)
@@ -43,7 +46,7 @@ program.*
 
 - A four-week calendar: strength days, recorded-walk days, both, neither, and each day's miles
   from all walking, recorded or not (*amended 2026-12-06*).
-- The latest body weight.
+- The latest body weight and waist (*waist added 2026-12-08*). Tapping waist enters one off-schedule.
 - One strength progression line (e.g. bench today vs. 90 days ago).
 - A **Fix a workout** row that opens the list of completed workouts, for changing a date or removing
   any entry (*amended 2026-12-08*, it used to undo only the latest). It's there for errors, not for browsing; the calendar answers "what did I do".
