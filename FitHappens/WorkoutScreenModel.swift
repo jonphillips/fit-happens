@@ -19,12 +19,11 @@ final class WorkoutScreenModel {
   @ObservationIgnored @FetchAll(
     Completion.order { ($0.completedAt.desc(), $0.id.desc()) }.limit(20)
   ) private var completionHistory
-  @ObservationIgnored @FetchAll(Completion.all) private var allCompletions
   @ObservationIgnored @FetchAll(
     ProgramRevision.order { ($0.acceptedAt.desc(), $0.id.desc()) }.limit(1)
   ) private var latestProgramRevisions
-  @ObservationIgnored @Shared(.appStorage("fitHappensDeclinedHealthWorkouts"))
-  private var declinedWorkoutEndDatesRaw = ""
+  @ObservationIgnored @Shared(.dismissedHealthWorkouts)
+  private var dismissedWorkoutEndDatesRaw
   @ObservationIgnored @Shared(.lastSentIntervalWalkFingerprint)
   private var storedIntervalWalkFingerprint
 
@@ -55,21 +54,6 @@ final class WorkoutScreenModel {
     }
   }
 
-  func daysAgo(_ workout: HealthWorkout, calendar: Calendar) -> Int {
-    StrengthWorkoutCandidate.daysAgo(workout, now: date.now, calendar: calendar)
-  }
-
-  var healthWorkoutCandidate: HealthWorkout? {
-    StrengthWorkoutCandidate.pick(
-      from: recentStrengthWorkouts,
-      latestCompletionAt: latestCompletion?.completedAt,
-      latestProgramRevisionAt: latestProgramRevisions.first?.acceptedAt,
-      linkedWorkoutIDs: Set(allCompletions.compactMap(\.healthWorkoutID)),
-      declinedWorkoutIDs: Set(declinedWorkoutEndDates.keys),
-      now: date.now
-    )
-  }
-
   func screenAppeared() async {
     await loadHealth(trigger: .screenActivation)
   }
@@ -98,37 +82,6 @@ final class WorkoutScreenModel {
     }
   }
 
-  func acceptHealthWorkoutButtonTapped() {
-    guard let candidate = healthWorkoutCandidate, let overview else {
-      return
-    }
-    _ = withErrorReporting {
-      try database.write { database in
-        try WorkoutHistoryOperations.complete(
-          workoutKey: overview.workoutKey,
-          at: candidate.end,
-          completionID: uuid(),
-          healthWorkoutID: candidate.id,
-          makeID: { uuid() },
-          in: database
-        )
-      }
-    }
-  }
-
-  func declineHealthWorkoutButtonTapped() {
-    guard let candidate = healthWorkoutCandidate else {
-      return
-    }
-    var declined = declinedWorkoutEndDates
-    declined[candidate.id] = candidate.end
-    let serializedDeclined = declined
-      .sorted { $0.key.uuidString < $1.key.uuidString }
-      .map { "\($0.key.uuidString):\($0.value.timeIntervalSince1970)" }
-      .joined(separator: ",")
-    $declinedWorkoutEndDatesRaw.withLock { $0 = serializedDeclined }
-  }
-
   private func refreshHealthWorkouts() async {
     guard currentProgram != nil else {
       recentStrengthWorkouts = []
@@ -143,34 +96,25 @@ final class WorkoutScreenModel {
     do {
       let workouts = try await healthClient.strengthWorkouts(windowStart, currentDate)
       recentStrengthWorkouts = workouts
-      pruneDeclinedWorkoutIDs(olderThan: windowStart)
+      _ = withErrorReporting {
+        try database.write { database in
+          try WorkoutHistoryOperations.completeFromHealth(
+            workouts,
+            now: currentDate,
+            dismissedWorkoutIDs: HealthWorkoutDismissals.ids(in: dismissedWorkoutEndDatesRaw),
+            makeID: { uuid() },
+            in: database
+          )
+        }
+      }
+      $dismissedWorkoutEndDatesRaw.withLock {
+        $0 = HealthWorkoutDismissals.pruning($0, now: currentDate)
+      }
     } catch is CancellationError {
       return
     } catch {
       healthReadAccess = .failed(error.localizedDescription)
     }
-  }
-
-  private var declinedWorkoutEndDates: [UUID: Date] {
-    Dictionary(uniqueKeysWithValues: declinedWorkoutEndDatesRaw.split(separator: ",").compactMap { entry in
-      let fields = entry.split(separator: ":", maxSplits: 1)
-      guard fields.count == 2,
-            let id = UUID(uuidString: String(fields[0])),
-            let endTimestamp = Double(fields[1])
-      else {
-        return nil
-      }
-      return (id, Date(timeIntervalSince1970: endTimestamp))
-    })
-  }
-
-  private func pruneDeclinedWorkoutIDs(olderThan cutoff: Date) {
-    let retained = declinedWorkoutEndDates.filter { $0.value >= cutoff }
-    let serializedRetained = retained
-      .sorted { $0.key.uuidString < $1.key.uuidString }
-      .map { "\($0.key.uuidString):\($0.value.timeIntervalSince1970)" }
-      .joined(separator: ",")
-    $declinedWorkoutEndDatesRaw.withLock { $0 = serializedRetained }
   }
 
   func loadStepperChanged(_ exercise: WorkoutOverviewExercise, by direction: Int) {

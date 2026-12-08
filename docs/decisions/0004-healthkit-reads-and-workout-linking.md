@@ -69,7 +69,7 @@ now started after the latest of: the latest completion, the latest program revis
 and 14 days ago. The oldest candidate is offered first, so missed sessions complete in rotation
 order with their own dates, and the offer names the day when it wasn't today.
 
-*Amended 2026-12-08, Jon's call ([watch-workout-completes](../efforts/watch-workout-completes.md)):* no offer.
+*Amended 2026-12-08, Jon's call ([watch-workout-completes](../efforts/archive/watch-workout-completes.md)):* no offer.
 When the app comes forward, every candidate completes the next workout, oldest first, at its end, linked, in
 one write. Jon would rather fix the occasional off-program session afterwards than tap after every workout.
 The fix is to remove that completion (ADR-0003 D3, amended the same day), and removing a linked completion

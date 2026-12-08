@@ -7,7 +7,6 @@ struct WorkoutScreen: View {
   @Environment(CompletionCorrectionsModel.self) private var correctionsModel
   @Binding var selectedTab: AppTab
   @Environment(\.scenePhase) private var scenePhase
-  @Environment(\.calendar) private var calendar
 
   var body: some View {
     NavigationStack {
@@ -56,16 +55,6 @@ struct WorkoutScreen: View {
 
       HealthAccessSection(access: model.healthReadAccess) {
         Task { await model.connectToHealthButtonTapped() }
-      }
-
-      if let candidate = model.healthWorkoutCandidate {
-        HealthWorkoutOffer(
-          workout: candidate,
-          daysAgo: model.daysAgo(candidate, calendar: calendar),
-          nextWorkoutKey: overview.workoutKey,
-          accept: model.acceptHealthWorkoutButtonTapped,
-          decline: model.declineHealthWorkoutButtonTapped
-        )
       }
 
       Section("Exercises") {
@@ -129,59 +118,6 @@ struct HealthAccessSection: View {
       }
     case .ready, .none:
       EmptyView()
-    }
-  }
-}
-
-private struct HealthWorkoutOffer: View {
-  var workout: HealthWorkout
-  var daysAgo: Int
-  var nextWorkoutKey: String
-  var accept: () -> Void
-  var decline: () -> Void
-
-  private var durationMinutes: Int {
-    Int((workout.end.timeIntervalSince(workout.start) / 60).rounded())
-  }
-
-  private var startTime: String {
-    workout.start.formatted(date: .omitted, time: .shortened)
-  }
-
-  private var dayDescription: String? {
-    switch daysAgo {
-    case ...0:
-      return nil
-    case 1:
-      return "Yesterday"
-    case 2...6:
-      return workout.start.formatted(.dateTime.weekday(.wide))
-    default:
-      return workout.start.formatted(.dateTime.month(.abbreviated).day())
-    }
-  }
-
-  private var offerText: String {
-    let workoutDescription = "\(durationMinutes)-minute strength workout at \(startTime)"
-    let dayPrefix = dayDescription.map { "\($0)'s " } ?? ""
-    return "\(dayPrefix)\(workoutDescription) — mark Workout \(nextWorkoutKey) done?"
-  }
-
-  var body: some View {
-    Section {
-      VStack(alignment: .leading, spacing: 12) {
-        Text(offerText)
-          .font(.headline)
-        HStack {
-          Button("Mark done", systemImage: "checkmark.circle.fill", action: accept)
-            .buttonStyle(.borderedProminent)
-          Button("Not this one", action: decline)
-            .buttonStyle(.bordered)
-        }
-      }
-      .padding(.vertical, 4)
-    } header: {
-      Text("Watch Workout")
     }
   }
 }

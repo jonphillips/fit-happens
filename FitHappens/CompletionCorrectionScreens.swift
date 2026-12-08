@@ -9,7 +9,7 @@ enum ActivityDestination: Hashable {
 struct CompletionHistoryScreen: View {
   var model: CompletionCorrectionsModel
   @Binding var path: [ActivityDestination]
-  @State private var completionToUndo: Completion?
+  @State private var completionToRemove: Completion?
 
   var body: some View {
     List {
@@ -19,17 +19,16 @@ struct CompletionHistoryScreen: View {
         ForEach(model.history) { completion in
           CompletionHistoryRow(
             completion: completion,
-            isLatest: completion.id == model.latestCompletionID,
             changeDate: { path.append(.correctDate(completion.id)) },
-            undo: { completionToUndo = completion }
+            remove: { completionToRemove = completion }
           )
         }
       }
     }
     .navigationTitle("Fix a Workout")
-    .confirmationDialog("Undo this workout?", item: $completionToUndo) { completion in
-      Button("Undo Workout \(completion.workoutKey)", role: .destructive) {
-        model.undoCompletionButtonTapped(completion.id)
+    .confirmationDialog("Remove this workout?", item: $completionToRemove) { completion in
+      Button("Remove Workout \(completion.workoutKey)", role: .destructive) {
+        model.removeCompletionButtonTapped(completion)
       }
     } message: { _ in
       Text("This removes the workout and its saved exercise snapshot.")
@@ -76,7 +75,7 @@ struct LatestCompletionCorrectionScreen: View {
     }
     .confirmationDialog("Undo this workout?", item: $completionToUndo) { completion in
       Button("Undo Workout \(completion.workoutKey)", role: .destructive) {
-        model.undoCompletionButtonTapped(completion.id)
+        model.removeCompletionButtonTapped(completion)
         dismiss()
       }
     } message: { _ in
@@ -87,9 +86,8 @@ struct LatestCompletionCorrectionScreen: View {
 
 private struct CompletionHistoryRow: View {
   var completion: Completion
-  var isLatest: Bool
   var changeDate: () -> Void
-  var undo: () -> Void
+  var remove: () -> Void
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
@@ -101,11 +99,9 @@ private struct CompletionHistoryRow: View {
       Button("Change date", action: changeDate)
         .font(.subheadline)
         .buttonStyle(.borderless)
-      if isLatest {
-        Button("Undo this completion", role: .destructive, action: undo)
-          .font(.subheadline)
-          .buttonStyle(.borderless)
-      }
+      Button("Remove", role: .destructive, action: remove)
+        .font(.subheadline)
+        .buttonStyle(.borderless)
     }
     .padding(.vertical, 4)
   }
