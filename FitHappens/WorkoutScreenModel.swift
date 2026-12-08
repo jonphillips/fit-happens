@@ -85,15 +85,7 @@ final class WorkoutScreenModel {
         return
       }
       await refreshHealthWorkouts()
-      do {
-        latestWaist = try await healthClient.latestWaist()
-        didReadWaist = true
-        updateWaistEntryModel()
-      } catch {
-        latestWaist = nil
-        didReadWaist = false
-        waistEntryModel = nil
-      }
+      await refreshLatestWaist()
     } catch is CancellationError {
       return
     } catch {

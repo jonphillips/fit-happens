@@ -96,6 +96,7 @@ struct WaistEntryControls: View {
           Label("Decrease waist", systemImage: "minus.circle").labelStyle(.iconOnly)
         }
         .accessibilityLabel("Decrease waist by 0.25 inches")
+        .buttonStyle(.borderless)
         TextField("Waist in inches", value: $model.inches, format: .number.precision(.fractionLength(2)))
           .keyboardType(.decimalPad)
           .multilineTextAlignment(.center)
@@ -105,6 +106,7 @@ struct WaistEntryControls: View {
           Label("Increase waist", systemImage: "plus.circle").labelStyle(.iconOnly)
         }
         .accessibilityLabel("Increase waist by 0.25 inches")
+        .buttonStyle(.borderless)
       }
       if let error = model.error {
         switch error {
