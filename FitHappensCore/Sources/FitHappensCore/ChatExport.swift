@@ -391,7 +391,7 @@ public enum FitHappensChatProjection {
     let waist = (export.waist ?? []).filter { $0.day >= startDay && $0.day <= endDay }
     return ChatActivity(
       walks: walks, bodyMass: bodyMass, latestBodyMass: export.bodyMass.max { $0.date < $1.date },
-      days: days, waist: waist, latestWaist: waist.last
+      days: days, waist: waist, latestWaist: export.waist?.last
     )
   }
 

@@ -37,4 +37,20 @@ import Testing
       calendar: calendar
     ))
   }
+
+  @Test func aSampleSinceThisWednesdayIsDoneAndOneBeforeItIsDue() throws {
+    let wednesdayMorning = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 9, hour: 7)))
+    let justAfterMidnight = try #require(calendar.date(from: DateComponents(
+      year: 2026, month: 12, day: 9, hour: 0, minute: 30
+    )))
+    let lastTuesday = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 8, hour: 23)))
+    #expect(!WaistCheckIn.isDue(
+      now: wednesdayMorning, latestWaist: HealthWaist(inches: 37, date: justAfterMidnight), skippedWeek: nil,
+      calendar: calendar
+    ))
+    #expect(WaistCheckIn.isDue(
+      now: wednesdayMorning, latestWaist: HealthWaist(inches: 37, date: lastTuesday), skippedWeek: nil,
+      calendar: calendar
+    ))
+  }
 }

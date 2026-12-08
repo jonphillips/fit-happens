@@ -1,5 +1,6 @@
 import Dependencies
 import FitHappensCore
+import Sharing
 import SwiftUI
 
 @MainActor
@@ -11,18 +12,21 @@ final class WaistEntryModel: Identifiable {
   let id = UUID()
   var inches: Double
   private(set) var error: String?
+  private(set) var isSaving = false
 
   init(initialInches: Double) {
     self.inches = initialInches
   }
 
-  var canSave: Bool { (20...60).contains(inches) }
+  var canSave: Bool { !isSaving && (20...60).contains(inches) }
 
   func saveButtonTapped() async -> HealthWaist? {
     guard canSave else {
       return nil
     }
     let savedAt = now
+    isSaving = true
+    defer { isSaving = false }
     do {
       try await healthClient.saveWaist(inches, savedAt)
       error = nil
@@ -92,5 +96,12 @@ struct WaistEntrySheet: View {
       }
     }
     .disabled(!model.canSave)
+  }
+}
+
+extension SharedKey where Self == AppStorageKey<String?>.Default {
+  /// The `yyyy-MM-dd` Wednesday of the week whose waist check-in was skipped, on this phone only.
+  static var waistSkippedWeek: Self {
+    Self[.appStorage("waistSkippedWeek"), default: nil]
   }
 }

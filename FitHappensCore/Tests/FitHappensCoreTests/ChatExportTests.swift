@@ -218,6 +218,22 @@ struct ChatExportTests {
     )
     #expect(FitHappensChatProjection.activity(export, days: 10).days.map(\.day) == ["2026-11-10", "2026-11-19"])
   }
+
+  @Test func activityProjectionWindowsWaistButKeepsLatestFromTheWholeExport() throws {
+    let generatedAt = ISO8601DateFormatter().date(from: "2026-11-19T12:00:00Z")!
+    let export = FitHappensChatExport(
+      generatedAt: generatedAt, device: "iPhone",
+      program: ChatProgram(workouts: [], exercises: [], retiredExercises: [], nextWorkoutKey: nil, lastCompletion: nil),
+      completions: [], walks: [], bodyMass: [], waist: [
+        ChatWaist(day: "2026-11-01", inches: 38),
+        ChatWaist(day: "2026-11-11", inches: 37.5)
+      ]
+    )
+    #expect(FitHappensChatProjection.activity(export, days: 10).waist.map(\.day) == ["2026-11-11"])
+    let lastWeek = FitHappensChatProjection.activity(export, days: 7)
+    #expect(lastWeek.waist.isEmpty)
+    #expect(lastWeek.latestWaist == ChatWaist(day: "2026-11-11", inches: 37.5))
+  }
 }
 
 struct IntervalWalkExportTests {

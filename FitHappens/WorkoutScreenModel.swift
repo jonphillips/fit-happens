@@ -10,6 +10,7 @@ import SwiftUI
 final class WorkoutScreenModel {
   @ObservationIgnored @Dependency(\.defaultDatabase) private var database
   @ObservationIgnored @Dependency(\.date) private var date
+  @ObservationIgnored @Dependency(\.calendar) private var calendar
   @ObservationIgnored @Dependency(\.uuid) private var uuid
   @ObservationIgnored @Dependency(\.healthClient) private var healthClient
   @ObservationIgnored @FetchAll(Exercise.all) private var exercises
@@ -26,7 +27,7 @@ final class WorkoutScreenModel {
   private var dismissedWorkoutEndDatesRaw
   @ObservationIgnored @Shared(.lastSentIntervalWalkFingerprint)
   private var storedIntervalWalkFingerprint
-  @ObservationIgnored @Shared(.appStorage("waistSkippedWeek"))
+  @ObservationIgnored @Shared(.waistSkippedWeek)
   private var skippedWaistWeek: String?
 
   private(set) var recentStrengthWorkouts: [HealthWorkout] = []
@@ -46,7 +47,7 @@ final class WorkoutScreenModel {
   var hasSentIntervalWalk: Bool { storedIntervalWalkFingerprint != nil }
   var isWaistDue: Bool {
     didReadWaist && WaistCheckIn.isDue(
-      now: date.now, latestWaist: latestWaist, skippedWeek: skippedWaistWeek, calendar: .current
+      now: date.now, latestWaist: latestWaist, skippedWeek: skippedWaistWeek, calendar: calendar
     )
   }
 
@@ -99,10 +100,10 @@ final class WorkoutScreenModel {
   }
 
   func skipWaistThisWeek() {
-    guard let week = WaistCheckIn.weekStart(containing: date.now, calendar: .current) else {
+    guard let week = WaistCheckIn.weekStart(containing: date.now, calendar: calendar) else {
       return
     }
-    $skippedWaistWeek.withLock { $0 = WaistCheckIn.dayString(for: week, calendar: .current) }
+    $skippedWaistWeek.withLock { $0 = WaistCheckIn.dayString(for: week, calendar: calendar) }
   }
 
   func waistWasSaved(_ waist: HealthWaist) {
