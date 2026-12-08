@@ -8,10 +8,12 @@ public struct FitHappensChatExport: Codable, Equatable, Sendable {
   public var completions: [ChatCompletion]
   public var walks: [ChatWalk]
   public var bodyMass: [ChatBodyMass]
+  public var dailyActivity: [ChatDailyActivity]?
 
   public init(
     version: Int = 1, generatedAt: Date, device: String, program: ChatProgram,
-    completions: [ChatCompletion], walks: [ChatWalk], bodyMass: [ChatBodyMass]
+    completions: [ChatCompletion], walks: [ChatWalk], bodyMass: [ChatBodyMass],
+    dailyActivity: [ChatDailyActivity]? = nil
   ) {
     self.version = version
     self.generatedAt = generatedAt
@@ -20,6 +22,7 @@ public struct FitHappensChatExport: Codable, Equatable, Sendable {
     self.completions = completions
     self.walks = walks
     self.bodyMass = bodyMass
+    self.dailyActivity = dailyActivity
   }
 
   public static func decode(_ data: Data) throws -> Self {
@@ -114,6 +117,39 @@ public struct ChatActivity: Equatable, Sendable {
   public var walks: [ChatWalk]
   public var bodyMass: [ChatBodyMass]
   public var latestBodyMass: ChatBodyMass?
+  public var days: [ChatDailyActivity]
+}
+
+public struct ChatDailyActivity: Codable, Equatable, Sendable {
+  public var day: String
+  public var miles: Double?
+  public var activeCalories: Int?
+  public var partial: Bool
+
+  public init(day: String, miles: Double?, activeCalories: Int?, partial: Bool = false) {
+    self.day = day
+    self.miles = miles
+    self.activeCalories = activeCalories
+    self.partial = partial
+  }
+
+  private enum CodingKeys: String, CodingKey { case day, miles, activeCalories, partial }
+
+  public init(from decoder: Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    day = try container.decode(String.self, forKey: .day)
+    miles = try container.decodeIfPresent(Double.self, forKey: .miles)
+    activeCalories = try container.decodeIfPresent(Int.self, forKey: .activeCalories)
+    partial = try container.decodeIfPresent(Bool.self, forKey: .partial) ?? false
+  }
+
+  public func encode(to encoder: Encoder) throws {
+    var container = encoder.container(keyedBy: CodingKeys.self)
+    try container.encode(day, forKey: .day)
+    try container.encodeIfPresent(miles, forKey: .miles)
+    try container.encodeIfPresent(activeCalories, forKey: .activeCalories)
+    if partial { try container.encode(true, forKey: .partial) }
+  }
 }
 
 public struct ChatLoadChange: Codable, Equatable, Sendable {
@@ -131,6 +167,7 @@ public enum FitHappensChatExportBuilder {
   public static func make(
     program: CurrentProgram, completions: [Completion], completionItems: [CompletionItem],
     exercises: [Exercise], walks: [HealthWalkingWorkout], bodyMass: [HealthBodyMass],
+    walkingDistances: [HealthDailyDistance] = [], activeCalories: [HealthActiveCalories] = [],
     generatedAt: Date, device: String, calendar: Calendar = .current
   ) -> FitHappensChatExport {
     let cutoff = calendar.date(byAdding: .day, value: -365, to: generatedAt) ?? .distantPast
@@ -153,6 +190,10 @@ public enum FitHappensChatExportBuilder {
     let exportedMass = dailyBodyMass(
       bodyMass, cutoff: cutoff, generatedAt: generatedAt, calendar: calendar
     )
+    let exportedDailyActivity = dailyActivity(
+      walkingDistances: walkingDistances, activeCalories: activeCalories,
+      cutoff: cutoff, generatedAt: generatedAt, calendar: calendar
+    )
     return FitHappensChatExport(
       generatedAt: generatedAt, device: device,
       program: ChatProgram(
@@ -165,7 +206,7 @@ public enum FitHappensChatExportBuilder {
       ),
       completions: exportedCompletions,
       walks: exportedWalks(walks, cutoff: cutoff, generatedAt: generatedAt),
-      bodyMass: exportedMass
+      bodyMass: exportedMass, dailyActivity: exportedDailyActivity
     )
   }
 
@@ -234,6 +275,40 @@ public enum FitHappensChatExportBuilder {
     }.sorted { $0.date < $1.date }
   }
 
+  // Intentionally lossy chat projection: preserve the Activity screen's daily totals and omit days with no data.
+  private static func dailyActivity(
+    walkingDistances: [HealthDailyDistance], activeCalories: [HealthActiveCalories],
+    cutoff: Date, generatedAt: Date, calendar: Calendar
+  ) -> [ChatDailyActivity] {
+    let distances = Dictionary(
+      walkingDistances.filter { $0.date >= cutoff && $0.date <= generatedAt }
+        .map { (calendar.startOfDay(for: $0.date), $0.meters / 1_609.344) },
+      uniquingKeysWith: { _, latest in latest }
+    )
+    let calories = Dictionary(
+      activeCalories.filter { $0.date >= cutoff && $0.date <= generatedAt }
+        .map { (calendar.startOfDay(for: $0.date), $0.calories) },
+      uniquingKeysWith: { _, latest in latest }
+    )
+    let days = Set(distances.keys).union(calories.keys).sorted()
+    return days.compactMap { date in
+      let miles = distances[date].map { ($0 * 100).rounded() / 100 }
+      let kcal = calories[date].map { Int($0.rounded()) }
+      guard miles != nil || kcal != nil else {
+        return nil
+      }
+      return ChatDailyActivity(
+        day: dayString(for: date, calendar: calendar), miles: miles, activeCalories: kcal,
+        partial: calendar.isDate(date, inSameDayAs: generatedAt)
+      )
+    }
+  }
+
+  private static func dayString(for date: Date, calendar: Calendar) -> String {
+    let components = calendar.dateComponents([.year, .month, .day], from: date)
+    return String(format: "%04d-%02d-%02d", components.year ?? 0, components.month ?? 0, components.day ?? 0)
+  }
+
   private static func chatExercise(_ exercise: CurrentExercise) -> ChatExercise {
     ChatExercise(
       key: exercise.key, name: exercise.name, loadKind: exercise.loadKind,
@@ -285,10 +360,24 @@ public enum FitHappensChatProjection {
     return changes
   }
 
-  public static func activity(_ export: FitHappensChatExport, days: Int = 90) -> ChatActivity {
+  public static func activity(
+    _ export: FitHappensChatExport, days: Int = 90, calendar: Calendar = Calendar(identifier: .gregorian)
+  ) -> ChatActivity {
     let cutoff = export.generatedAt.addingTimeInterval(-Double(min(max(days, 1), 365)) * 86_400)
+    var utcCalendar = calendar
+    utcCalendar.timeZone = TimeZone(secondsFromGMT: 0)!
+    let startDay = dayString(for: cutoff, calendar: utcCalendar)
+    let endDay = dayString(for: export.generatedAt, calendar: utcCalendar)
     let walks = export.walks.filter { $0.date >= cutoff }
     let bodyMass = export.bodyMass.filter { $0.date >= cutoff }
-    return ChatActivity(walks: walks, bodyMass: bodyMass, latestBodyMass: export.bodyMass.max { $0.date < $1.date })
+    let days = (export.dailyActivity ?? []).filter { $0.day >= startDay && $0.day <= endDay }
+    return ChatActivity(
+      walks: walks, bodyMass: bodyMass, latestBodyMass: export.bodyMass.max { $0.date < $1.date }, days: days
+    )
+  }
+
+  private static func dayString(for date: Date, calendar: Calendar) -> String {
+    let components = calendar.dateComponents([.year, .month, .day], from: date)
+    return String(format: "%04d-%02d-%02d", components.year ?? 0, components.month ?? 0, components.day ?? 0)
   }
 }

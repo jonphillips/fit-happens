@@ -84,7 +84,7 @@ The switch gates only chat access, and M4 decides how readings are gated.
   and anything ADR-0004 D1 doesn't already read, stay out. The Health part is read when the export is
   written. A failed or empty read still writes the program part, and `get_activity` says "Nothing
   from Health yet" (ADR-0004 D4).
-  *Amended 2026-12-08, Jon's call ([chat-sees-activity](../efforts/chat-sees-activity.md)):* **what a chat
+  *Amended 2026-12-08, Jon's call ([chat-sees-activity](../efforts/archive/chat-sees-activity.md)):* **what a chat
   sees from Health is what the Activity screen shows, and the app stays the filter.** A chat never reads
   Health itself. The export gains an optional `dailyActivity`: each day's total miles (walking + running,
   as the calendar counts them since ADR-0004 D2's 2026-12-06 amendment) and active calories (as the

@@ -38,6 +38,10 @@ struct FitHappensMCPTests {
     let activity = try await call("get_activity", on: server)
     #expect(!activity.isError)
     #expect(activity.text.contains("\"minutes\":40"))
+    #expect(activity.text.contains("\"day\":\"2026-11-19\""))
+    #expect(activity.text.contains("\"activeCalories\":413"))
+    #expect(activity.text.contains("\"miles\":2.35"))
+    #expect(!activity.text.contains("Nothing from Health yet."))
   }
 
   @Test func reportsNoExportYetThroughTheMCPHarness() async throws {
@@ -216,6 +220,6 @@ private func makeHome(with export: String) throws -> URL {
 
 private func validExport(version: Int = 1) -> String {
   """
-  {"version":\(version),"generatedAt":"2026-11-19T12:00:00Z","device":"iPhone","program":{"workouts":[{"key":"A","items":[{"exerciseKey":"bench","prescription":"3 × 5","name":"Bench","loadKind":"weight","currentWeight":145,"increment":5,"loadLabel":null,"notes":null}]}],"exercises":[{"key":"bench","name":"Bench","loadKind":"weight","currentWeight":145,"increment":5,"loadLabel":null,"notes":null}],"retiredExercises":[],"nextWorkoutKey":"A","lastCompletion":null,"intervalWalk":{"name":"Interval walk","warmupMinutes":5,"fastMinutes":3,"easyMinutes":3,"rounds":5,"cooldownMinutes":5}},"completions":[{"date":"2026-09-20T12:00:00Z","workoutKey":"A","items":[{"exerciseKey":"bench","loadKind":"weight","loadPounds":135}]},{"date":"2026-11-10T12:00:00Z","workoutKey":"B","items":[{"exerciseKey":"bench","loadKind":"weight","loadPounds":145}]}],"walks":[{"date":"2026-11-10T12:00:00Z","miles":2,"minutes":40}],"bodyMass":[]}
+  {"version":\(version),"generatedAt":"2026-11-19T12:00:00Z","device":"iPhone","program":{"workouts":[{"key":"A","items":[{"exerciseKey":"bench","prescription":"3 × 5","name":"Bench","loadKind":"weight","currentWeight":145,"increment":5,"loadLabel":null,"notes":null}]}],"exercises":[{"key":"bench","name":"Bench","loadKind":"weight","currentWeight":145,"increment":5,"loadLabel":null,"notes":null}],"retiredExercises":[],"nextWorkoutKey":"A","lastCompletion":null,"intervalWalk":{"name":"Interval walk","warmupMinutes":5,"fastMinutes":3,"easyMinutes":3,"rounds":5,"cooldownMinutes":5}},"completions":[{"date":"2026-09-20T12:00:00Z","workoutKey":"A","items":[{"exerciseKey":"bench","loadKind":"weight","loadPounds":135}]},{"date":"2026-11-10T12:00:00Z","workoutKey":"B","items":[{"exerciseKey":"bench","loadKind":"weight","loadPounds":145}]}],"walks":[{"date":"2026-11-10T12:00:00Z","miles":2,"minutes":40}],"bodyMass":[],"dailyActivity":[{"day":"2026-11-19","miles":2.35,"activeCalories":413,"partial":true}]}
   """
 }

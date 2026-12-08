@@ -1,6 +1,6 @@
-# Next Up — A chat sees the Activity screen's miles and calories
+# Next Up — Wednesday's waist goes into Health from Next Workout
 
-**Slices:** effort `chat-sees-activity`
-**Briefs:** [docs/efforts/chat-sees-activity.md](efforts/chat-sees-activity.md)
+**Slices:** effort `weekly-waist`
+**Briefs:** [docs/efforts/weekly-waist.md](efforts/weekly-waist.md)
 **Done when:** per the brief
 **Owed:** see [device-passes.md](device-passes.md)

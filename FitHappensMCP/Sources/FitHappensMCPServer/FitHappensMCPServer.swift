@@ -85,6 +85,7 @@ private struct ActivityResult: Encodable {
   var generatedAt: Date
   var ageMinutes: Int
   var device: String
+  var days: [ChatDailyActivity]
   var walks: [ChatWalk]
   var bodyMass: [ChatBodyMass]
   var latestBodyMass: ChatBodyMass?
@@ -133,7 +134,10 @@ public enum FitHappensMCPServer {
             || history.loadChanges.count > includedChanges.count
         ))
       },
-      tool("get_activity", "Read walks and body weight from Apple Health.", properties: [
+      tool(
+        "get_activity",
+        "Read daily miles and active calories, walks, and body weight from Apple Health, as Fit Happens shows them. Miles count all walking and running in a day; walks are the walking workouts within it. The newest day may be partial.",
+        properties: [
         "days": .object(["type": .string("integer"), "minimum": .integer(1), "maximum": .integer(365)]),
       ], required: []) { input in
         let snapshot = try await store.load()
@@ -141,9 +145,11 @@ public enum FitHappensMCPServer {
         let activity = FitHappensChatProjection.activity(snapshot.value, days: days)
         return .json(ActivityResult(
           generatedAt: snapshot.value.generatedAt, ageMinutes: snapshot.ageMinutes,
-          device: snapshot.value.device, walks: Array(activity.walks.suffix(120)),
+          device: snapshot.value.device, days: activity.days,
+          walks: Array(activity.walks.suffix(120)),
           bodyMass: Array(activity.bodyMass.suffix(120)), latestBodyMass: activity.latestBodyMass,
-          message: activity.walks.isEmpty && activity.bodyMass.isEmpty ? "Nothing from Health yet." : nil,
+          message: activity.days.isEmpty && activity.walks.isEmpty && activity.bodyMass.isEmpty
+            ? "Nothing from Health yet." : nil,
           truncated: activity.walks.count > 120 || activity.bodyMass.count > 120
         ))
       },

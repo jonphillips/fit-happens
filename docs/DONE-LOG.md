@@ -3,6 +3,12 @@
 History, newest first. The PR that completes a dispatch adds its entry naming its branch
 (jon-platform ADR-0005 D5). No dispatch reads this file.
 
+## 2026-12-08 — A chat sees the Activity screen’s miles and calories (`effort/chat-sees-activity`)
+
+- **Result:** Added optional daily miles and active calorie totals to the v1 chat export, with phone-local day keys and partial-day marking. get_activity now returns the same daily totals, alongside the existing walks and body-weight data; older exports still decode.
+- **Verification:** Ran against a3cd5a8 (pushed to origin/effort/chat-sees-activity). Passed: xcodebuild -project FitHappens.xcodeproj -scheme FitHappens -destination generic/platform=iOS Simulator -skipMacroValidation -onlyUsePackageVersionsFromResolvedFile -derivedDataPath .build/DerivedData -clonedSourcePackagesDirPath .build/SourcePackages build; xcodebuild -resolvePackageDependencies -project FitHappens.xcodeproj -scheme FitHappens; swift test --package-path FitHappensInboxKit; swift test --package-path FitHappensMCP; swift test --package-path FitHappensCore; swiftlint lint --strict --quiet. Failed: none. The full repository drift gate passed, including strict SwiftLint, all package suites, and the pinned simulator build.
+- **Owed:** chat-sees-activity's device gate, in [device-passes.md](device-passes.md).
+
 ## 2026-12-08 — Watch workouts complete automatically (`effort/watch-workout-completes`)
 
 - **Result:** Eligible Health strength workouts now complete the next workout in chronological order when the app opens. Fix a workout can remove any completion and dismiss its linked Health workout.
