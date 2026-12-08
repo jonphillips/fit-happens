@@ -4,8 +4,8 @@
 
 Summary: The app reads walking workouts, strength workouts, their distance, and body mass from Health,
 on demand, with no local copy. It doesn't start workouts. Jon keeps starting strength workouts on the
-Watch, and the app links the resulting Health workout to the completion, offering to complete the
-next workout when one appears.
+Watch, and the app links the resulting Health workout to the completion, completing the next
+workout when one appears (amended 2026-12-08; it used to offer).
 
 ## Context
 
@@ -68,6 +68,13 @@ doing" includes it, and the old "not both" only guarded against counting a day t
 now started after the latest of: the latest completion, the latest program revision's acceptance,
 and 14 days ago. The oldest candidate is offered first, so missed sessions complete in rotation
 order with their own dates, and the offer names the day when it wasn't today.
+
+*Amended 2026-12-08, Jon's call ([watch-workout-completes](../efforts/watch-workout-completes.md)):* no offer.
+When the app comes forward, every candidate completes the next workout, oldest first, at its end, linked, in
+one write. Jon would rather fix the occasional off-program session afterwards than tap after every workout.
+The fix is to remove that completion (ADR-0003 D3, amended the same day), and removing a linked completion
+dismisses its Health workout so it isn't recorded again. Background delivery isn't used: the rotation only
+matters when Jon looks at Next Workout.
 
 ### D4 — Unknown access
 

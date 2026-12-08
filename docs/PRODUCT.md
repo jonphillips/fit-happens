@@ -30,8 +30,9 @@ program.*
 - The "Last done" line is the quick correction: tap it to change that workout's date ("I did it
   yesterday") or undo it (ADR-0003 D3).
 - When Apple Health has a strength workout since the last completion that isn't linked yet, the app
-  offers to mark the next workout done with that workout's time (ADR-0004). This makes the Watch session Jon
-  already starts the usual path to completion.
+  marks the next workout done with that workout's time when it opens, with no tap (ADR-0004; *amended
+  2026-12-08*, it used to offer). Ending the Watch session Jon already starts is the usual path to completion,
+  and an off-program session is removed afterwards in **Fix a workout**.
 - When the program has an interval walk, it shows below **Complete Workout**, view-only, whichever
   workout is next (*added 2026-12-06*). Completing the workout doesn't complete the walk.
 - No toolbar.
@@ -44,8 +45,8 @@ program.*
   from all walking, recorded or not (*amended 2026-12-06*).
 - The latest body weight.
 - One strength progression line (e.g. bench today vs. 90 days ago).
-- A **Fix a workout** row that opens the list of completed workouts, for changing a date or undoing
-  the latest. It's there for errors, not for browsing; the calendar answers "what did I do".
+- A **Fix a workout** row that opens the list of completed workouts, for changing a date or removing
+  any entry (*amended 2026-12-08*, it used to undo only the latest). It's there for errors, not for browsing; the calendar answers "what did I do".
 
 No streaks, goals, badges, or exhortations. Totals beyond what the calendar shows are deliberately
 left out until they're missed.

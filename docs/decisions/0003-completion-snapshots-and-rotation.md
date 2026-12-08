@@ -38,6 +38,12 @@ completion, the usual case right after tapping Complete. The list sits behind **
 Activity, for an older date. The calendar is how Jon sees what he did, so the list stays a correction
 tool with no detail view.
 
+*Amended 2026-12-08, Jon's call ([watch-workout-completes](../efforts/watch-workout-completes.md)):* Fix a
+workout can remove **any** completion, not only the latest. Watch workouts now complete without a tap
+(ADR-0004 D3), so an off-program session can land in the middle of the history and be noticed later.
+Removing it doesn't change which workout is next: the rotation follows the latest remaining completion.
+Removing the latest moves it back, as Undo always did. Last done keeps Undo for the latest.
+
 A ramped item (ADR-0002 D1, amended 2026-11-20) snapshots its prescription written out with weights
 ("10 @ 155 · 8 @ 165 · 6 @ 175") and the working weight as its load, so D1's columns are unchanged.
 
