@@ -26,9 +26,13 @@ final class WorkoutScreenModel {
   private var dismissedWorkoutEndDatesRaw
   @ObservationIgnored @Shared(.lastSentIntervalWalkFingerprint)
   private var storedIntervalWalkFingerprint
+  @ObservationIgnored @Shared(.appStorage("waistSkippedWeek"))
+  private var skippedWaistWeek: String?
 
   private(set) var recentStrengthWorkouts: [HealthWorkout] = []
   private(set) var healthReadAccess: HealthReadAccess?
+  private(set) var latestWaist: HealthWaist?
+  private(set) var didReadWaist = false
 
   var currentProgram: CurrentProgram? {
     withErrorReporting {
@@ -40,6 +44,11 @@ final class WorkoutScreenModel {
   }
 
   var hasSentIntervalWalk: Bool { storedIntervalWalkFingerprint != nil }
+  var isWaistDue: Bool {
+    didReadWaist && WaistCheckIn.isDue(
+      now: date.now, latestWaist: latestWaist, skippedWeek: skippedWaistWeek, calendar: .current
+    )
+  }
 
   var overview: WorkoutOverview? {
     guard let currentProgram else {
@@ -74,12 +83,31 @@ final class WorkoutScreenModel {
         return
       }
       await refreshHealthWorkouts()
+      do {
+        latestWaist = try await healthClient.latestWaist()
+        didReadWaist = true
+      } catch {
+        latestWaist = nil
+        didReadWaist = false
+      }
     } catch is CancellationError {
       return
     } catch {
       healthReadAccess = .failed(error.localizedDescription)
       recentStrengthWorkouts = []
     }
+  }
+
+  func skipWaistThisWeek() {
+    guard let week = WaistCheckIn.weekStart(containing: date.now, calendar: .current) else {
+      return
+    }
+    $skippedWaistWeek.withLock { $0 = WaistCheckIn.dayString(for: week, calendar: .current) }
+  }
+
+  func waistWasSaved(_ waist: HealthWaist) {
+    latestWaist = waist
+    didReadWaist = true
   }
 
   private func refreshHealthWorkouts() async {

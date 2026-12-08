@@ -5,6 +5,7 @@ import SwiftUI
 struct ActivityScreen: View {
   @State private var model = ActivityScreenModel()
   @State private var path: [ActivityDestination] = []
+  @State private var waistEntry: WaistEntryModel?
   @Environment(CompletionCorrectionsModel.self) private var correctionsModel
   var isActive: Bool
   @Environment(\.calendar) private var calendar
@@ -29,18 +30,24 @@ struct ActivityScreen: View {
           CompletionDateCorrectionDestination(model: correctionsModel, completionID: completionID)
         }
       }
-      .task {
-        if isActive {
-          await model.screenAppeared(calendar: calendar)
-        }
-      }
+      .task { await activeScreenAppeared() }
       .onChange(of: isActive) { _, active in
         guard active else {
           return
         }
-        Task { await model.screenAppeared(calendar: calendar) }
+        Task { await activeScreenAppeared() }
       }
     }
+    .sheet(item: $waistEntry) { entry in
+      WaistEntrySheet(model: entry) { model.waistWasSaved($0) }
+    }
+  }
+
+  private func activeScreenAppeared() async {
+    guard isActive else {
+      return
+    }
+    await model.screenAppeared(calendar: calendar)
   }
 
   private var activity: some View {
@@ -79,7 +86,7 @@ struct ActivityScreen: View {
   }
 
   private var bodyWeightSection: some View {
-    Section("Body weight") {
+    Section("Body") {
       if let bodyMass = model.latestBodyMass {
         LabeledContent {
           Text("\(bodyMass.pounds.formatted(.number.precision(.fractionLength(0...1)))) lb")
@@ -92,6 +99,21 @@ struct ActivityScreen: View {
         Text("Check Settings → Health → Data Access & Devices → Fit Happens if you expected a reading.")
           .font(.caption)
           .foregroundStyle(.secondary)
+      }
+      if let waist = model.latestWaist {
+        Button {
+          waistEntry = WaistEntryModel(initialInches: waist.inches)
+        } label: {
+          LabeledContent("Waist · \(waist.date.formatted(date: .abbreviated, time: .omitted))") {
+            Text("\(waist.inches.formatted(.number.precision(.fractionLength(0...2)))) in")
+          }
+        }
+        .buttonStyle(.plain)
+      } else if model.healthReadAccess == .ready {
+        Button("Waist · Nothing from Health yet") {
+          waistEntry = WaistEntryModel(initialInches: 36.0)
+        }
+        .foregroundStyle(.secondary)
       }
     }
   }

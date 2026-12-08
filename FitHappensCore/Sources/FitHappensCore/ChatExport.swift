@@ -9,11 +9,12 @@ public struct FitHappensChatExport: Codable, Equatable, Sendable {
   public var walks: [ChatWalk]
   public var bodyMass: [ChatBodyMass]
   public var dailyActivity: [ChatDailyActivity]?
+  public var waist: [ChatWaist]?
 
   public init(
     version: Int = 1, generatedAt: Date, device: String, program: ChatProgram,
     completions: [ChatCompletion], walks: [ChatWalk], bodyMass: [ChatBodyMass],
-    dailyActivity: [ChatDailyActivity]? = nil
+    dailyActivity: [ChatDailyActivity]? = nil, waist: [ChatWaist]? = nil
   ) {
     self.version = version
     self.generatedAt = generatedAt
@@ -23,6 +24,7 @@ public struct FitHappensChatExport: Codable, Equatable, Sendable {
     self.walks = walks
     self.bodyMass = bodyMass
     self.dailyActivity = dailyActivity
+    self.waist = waist
   }
 
   public static func decode(_ data: Data) throws -> Self {
@@ -118,6 +120,18 @@ public struct ChatActivity: Equatable, Sendable {
   public var bodyMass: [ChatBodyMass]
   public var latestBodyMass: ChatBodyMass?
   public var days: [ChatDailyActivity]
+  public var waist: [ChatWaist]
+  public var latestWaist: ChatWaist?
+}
+
+public struct ChatWaist: Codable, Equatable, Sendable {
+  public var day: String
+  public var inches: Double
+
+  public init(day: String, inches: Double) {
+    self.day = day
+    self.inches = inches
+  }
 }
 
 public struct ChatDailyActivity: Codable, Equatable, Sendable {
@@ -166,7 +180,7 @@ public struct ChatHistory: Equatable, Sendable {
 public enum FitHappensChatExportBuilder {
   public static func make(
     program: CurrentProgram, completions: [Completion], completionItems: [CompletionItem],
-    exercises: [Exercise], walks: [HealthWalkingWorkout], bodyMass: [HealthBodyMass],
+    exercises: [Exercise], walks: [HealthWalkingWorkout], bodyMass: [HealthBodyMass], waist: [HealthWaist] = [],
     walkingDistances: [HealthDailyDistance] = [], activeCalories: [HealthActiveCalories] = [],
     generatedAt: Date, device: String, calendar: Calendar = .current
   ) -> FitHappensChatExport {
@@ -194,6 +208,9 @@ public enum FitHappensChatExportBuilder {
       walkingDistances: walkingDistances, activeCalories: activeCalories,
       cutoff: cutoff, generatedAt: generatedAt, calendar: calendar
     )
+    let exportedWaist = waist.filter { $0.date >= cutoff && $0.date <= generatedAt }
+      .sorted { $0.date < $1.date }
+      .map { ChatWaist(day: dayString(for: $0.date, calendar: calendar), inches: ($0.inches * 100).rounded() / 100) }
     return FitHappensChatExport(
       generatedAt: generatedAt, device: device,
       program: ChatProgram(
@@ -206,7 +223,7 @@ public enum FitHappensChatExportBuilder {
       ),
       completions: exportedCompletions,
       walks: exportedWalks(walks, cutoff: cutoff, generatedAt: generatedAt),
-      bodyMass: exportedMass, dailyActivity: exportedDailyActivity
+      bodyMass: exportedMass, dailyActivity: exportedDailyActivity, waist: exportedWaist
     )
   }
 
@@ -371,8 +388,10 @@ public enum FitHappensChatProjection {
     let walks = export.walks.filter { $0.date >= cutoff }
     let bodyMass = export.bodyMass.filter { $0.date >= cutoff }
     let days = (export.dailyActivity ?? []).filter { $0.day >= startDay && $0.day <= endDay }
+    let waist = (export.waist ?? []).filter { $0.day >= startDay && $0.day <= endDay }
     return ChatActivity(
-      walks: walks, bodyMass: bodyMass, latestBodyMass: export.bodyMass.max { $0.date < $1.date }, days: days
+      walks: walks, bodyMass: bodyMass, latestBodyMass: export.bodyMass.max { $0.date < $1.date },
+      days: days, waist: waist, latestWaist: waist.last
     )
   }
 

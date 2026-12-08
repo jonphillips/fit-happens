@@ -4,6 +4,7 @@ import SwiftUI
 struct WorkoutScreen: View {
   @State private var model = WorkoutScreenModel()
   @State private var showingLastDone = false
+  @State private var waistEntry: WaistEntryModel?
   @Environment(CompletionCorrectionsModel.self) private var correctionsModel
   @Binding var selectedTab: AppTab
   @Environment(\.scenePhase) private var scenePhase
@@ -14,6 +15,9 @@ struct WorkoutScreen: View {
         .navigationTitle("Next Workout")
         .sheet(isPresented: $showingLastDone) {
           LatestCompletionCorrectionScreen(model: correctionsModel)
+        }
+        .sheet(item: $waistEntry) { entry in
+          WaistEntrySheet(model: entry) { model.waistWasSaved($0) }
         }
         .task {
           if scenePhase == .active {
@@ -53,6 +57,18 @@ struct WorkoutScreen: View {
     List {
       WorkoutSummaryRow(overview: overview) { showingLastDone = true }
 
+      if model.isWaistDue {
+        Section("Waist this week") {
+          LabeledContent("Last measurement") {
+            Text(lastWaistDescription)
+          }
+          Button("Save waist measurement", systemImage: "ruler") {
+            waistEntry = WaistEntryModel(initialInches: model.latestWaist?.inches ?? 36.0)
+          }
+          Button("Not this week", role: .cancel) { model.skipWaistThisWeek() }
+        }
+      }
+
       HealthAccessSection(access: model.healthReadAccess) {
         Task { await model.connectToHealthButtonTapped() }
       }
@@ -71,6 +87,10 @@ struct WorkoutScreen: View {
       CompleteWorkoutRow(action: model.completeWorkoutButtonTapped)
       if let walk = overview.intervalWalk { intervalWalkSection(walk) }
     }
+  }
+
+  private var lastWaistDescription: String {
+    model.latestWaist.map { "\($0.inches.formatted(.number.precision(.fractionLength(0...2)))) in" } ?? "36.00 in"
   }
 
   private func intervalWalkSection(_ walk: IntervalWalkOverview) -> some View {

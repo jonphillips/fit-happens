@@ -21,6 +21,7 @@ final class ActivityScreenModel {
   private(set) var walkingWorkouts: [HealthWalkingWorkout] = []
   private(set) var walkingDistanceSamples: [HealthDailyDistance] = []
   private(set) var latestBodyMass: HealthBodyMass?
+  private(set) var latestWaist: HealthWaist?
   private(set) var activeCaloriesSamples: [HealthActiveCalories] = []
   private(set) var healthReadAccess: HealthReadAccess?
   private(set) var hasLoaded = false
@@ -84,6 +85,10 @@ final class ActivityScreenModel {
     await loadHealth(calendar: calendar, trigger: .connectButton)
   }
 
+  func waistWasSaved(_ waist: HealthWaist) {
+    latestWaist = waist
+  }
+
   private func loadHealth(calendar: Calendar, trigger: HealthAuthorizationRequestTrigger) async {
     hasLoaded = true
     if healthReadAccess != .ready {
@@ -113,11 +118,13 @@ final class ActivityScreenModel {
       async let strength = healthClient.strengthWorkouts(firstCalendarDay, date.now)
       async let walking = healthClient.walkingWorkouts(firstCalendarDay, date.now)
       async let bodyMass = healthClient.latestBodyMass()
+      async let waist = healthClient.latestWaist()
       async let calories = healthClient.activeCalories(activityStart, date.now, calendar)
       async let distances = healthClient.walkingDistance(firstCalendarDay, date.now, calendar)
       strengthWorkouts = try await strength
       walkingWorkouts = try await walking
       latestBodyMass = try await bodyMass
+      latestWaist = try await waist
       activeCaloriesSamples = try await calories
       walkingDistanceSamples = try await distances
     } catch is CancellationError {
@@ -133,6 +140,7 @@ final class ActivityScreenModel {
     walkingWorkouts = []
     walkingDistanceSamples = []
     latestBodyMass = nil
+    latestWaist = nil
     activeCaloriesSamples = []
   }
 }
