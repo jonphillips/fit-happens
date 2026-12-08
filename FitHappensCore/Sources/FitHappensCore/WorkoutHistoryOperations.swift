@@ -64,8 +64,58 @@ public enum WorkoutHistoryOperations {
     return snapshot
   }
 
-  public static func undo(_ completionID: Completion.ID, in database: Database) throws {
+  public static func remove(_ completionID: Completion.ID, in database: Database) throws {
     try Completion.find(completionID).delete().execute(database)
+  }
+
+  /// Completes every eligible Health workout in chronological order in the caller's transaction.
+  @discardableResult
+  public static func completeFromHealth(
+    _ healthWorkouts: [HealthWorkout],
+    now: Date,
+    dismissedWorkoutIDs: Set<UUID>,
+    makeID: () -> UUID,
+    in database: Database
+  ) throws -> [HealthWorkout] {
+    let program = try CurrentProgramQuery.fetch(in: database)
+    guard !program.workouts.isEmpty else {
+      return []
+    }
+
+    let completions = try Completion.all.fetchAll(database)
+    var latestCompletion = CompletionSummary.latest(in: completions.map {
+      CompletionSummary(id: $0.id, workoutKey: $0.workoutKey, completedAt: $0.completedAt)
+    })
+    let latestProgramRevisionAt = try ProgramRevision.all.fetchAll(database).map(\.acceptedAt).max()
+    var linkedWorkoutIDs = Set(completions.compactMap(\.healthWorkoutID))
+    var recorded: [HealthWorkout] = []
+
+    while let candidate = StrengthWorkoutCandidate.pick(
+      from: healthWorkouts,
+      latestCompletionAt: latestCompletion?.completedAt,
+      latestProgramRevisionAt: latestProgramRevisionAt,
+      linkedWorkoutIDs: linkedWorkoutIDs,
+      declinedWorkoutIDs: dismissedWorkoutIDs,
+      now: now
+    ) {
+      let overview = WorkoutOverview.make(program: program, latestCompletion: latestCompletion)
+      guard let overview else { break }
+      let completionID = makeID()
+      _ = try complete(
+        workoutKey: overview.workoutKey,
+        at: candidate.end,
+        completionID: completionID,
+        healthWorkoutID: candidate.id,
+        makeID: makeID,
+        in: database
+      )
+      latestCompletion = CompletionSummary(
+        id: completionID, workoutKey: overview.workoutKey, completedAt: candidate.end
+      )
+      linkedWorkoutIDs.insert(candidate.id)
+      recorded.append(candidate)
+    }
+    return recorded
   }
 
   public static func correctDate(_ date: Date, completionID: Completion.ID, in database: Database) throws {

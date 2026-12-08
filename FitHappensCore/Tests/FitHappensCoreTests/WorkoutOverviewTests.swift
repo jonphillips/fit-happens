@@ -97,7 +97,7 @@ struct WorkoutOverviewTests {
     #expect(storedItem?.prescription == "3 × 5")
   }
 
-  @Test func undoLatestCompletionMovesRotationBack() throws {
+  @Test func removingLatestCompletionMovesRotationBack() throws {
     let database = try databaseWithTwoWorkouts()
     try database.write { connection in
       try WorkoutHistoryOperations.complete(
@@ -112,7 +112,7 @@ struct WorkoutOverviewTests {
     #expect(try currentOverview(in: database)?.workoutKey == "A")
 
     try database.write { connection in
-      try WorkoutHistoryOperations.undo(uuid(2), in: connection)
+      try WorkoutHistoryOperations.remove(uuid(2), in: connection)
     }
     #expect(try currentOverview(in: database)?.workoutKey == "B")
   }

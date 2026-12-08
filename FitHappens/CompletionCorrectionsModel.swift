@@ -1,6 +1,7 @@
 import Dependencies
 import FitHappensCore
 import Foundation
+import Sharing
 import SQLiteData
 
 @MainActor
@@ -11,6 +12,8 @@ final class CompletionCorrectionsModel {
   @ObservationIgnored @FetchAll(
     Completion.order { ($0.completedAt.desc(), $0.id.desc()) }.limit(20)
   ) private var completions
+  @ObservationIgnored @Shared(.dismissedHealthWorkouts)
+  private var dismissedWorkoutEndDatesRaw
 
   var dateDraft = Date.now
   var history: [Completion] { completions }
@@ -33,11 +36,20 @@ final class CompletionCorrectionsModel {
     return result ?? false
   }
 
-  func undoCompletionButtonTapped(_ completionID: Completion.ID) {
-    withErrorReporting {
+  func removeCompletionButtonTapped(_ completion: Completion) {
+    let removed = withErrorReporting {
       try database.write { database in
-        try WorkoutHistoryOperations.undo(completionID, in: database)
+        try WorkoutHistoryOperations.remove(completion.id, in: database)
+        return completion
       }
+    }
+    guard let removed, let healthWorkoutID = removed.healthWorkoutID else {
+      return
+    }
+    $dismissedWorkoutEndDatesRaw.withLock {
+      $0 = HealthWorkoutDismissals.dismiss(
+        healthWorkoutID, endedAt: removed.completedAt, in: $0
+      )
     }
   }
 }
