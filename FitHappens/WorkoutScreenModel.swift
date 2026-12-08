@@ -34,6 +34,7 @@ final class WorkoutScreenModel {
   private(set) var healthReadAccess: HealthReadAccess?
   private(set) var latestWaist: HealthWaist?
   private(set) var didReadWaist = false
+  private(set) var waistEntryModel: WaistEntryModel?
 
   var currentProgram: CurrentProgram? {
     withErrorReporting {
@@ -87,9 +88,11 @@ final class WorkoutScreenModel {
       do {
         latestWaist = try await healthClient.latestWaist()
         didReadWaist = true
+        updateWaistEntryModel()
       } catch {
         latestWaist = nil
         didReadWaist = false
+        waistEntryModel = nil
       }
     } catch is CancellationError {
       return
@@ -104,11 +107,41 @@ final class WorkoutScreenModel {
       return
     }
     $skippedWaistWeek.withLock { $0 = WaistCheckIn.dayString(for: week, calendar: calendar) }
+    waistEntryModel = nil
   }
 
-  func waistWasSaved(_ waist: HealthWaist) {
-    latestWaist = waist
+  func waistSaveButtonTapped() async {
+    guard let waistEntryModel, let saved = await waistEntryModel.saveButtonTapped() else {
+      return
+    }
+    latestWaist = saved
     didReadWaist = true
+    self.waistEntryModel = nil
+  }
+
+  func refreshLatestWaist() async {
+    guard healthReadAccess == .ready else {
+      return
+    }
+    do {
+      latestWaist = try await healthClient.latestWaist()
+      didReadWaist = true
+      updateWaistEntryModel()
+    } catch {
+      latestWaist = nil
+      didReadWaist = false
+      waistEntryModel = nil
+    }
+  }
+
+  private func updateWaistEntryModel() {
+    if isWaistDue {
+      if waistEntryModel == nil {
+        waistEntryModel = WaistEntryModel(initialInches: latestWaist?.inches ?? 36.0)
+      }
+    } else {
+      waistEntryModel = nil
+    }
   }
 
   private func refreshHealthWorkouts() async {

@@ -24,7 +24,15 @@ enum HealthKitClient {
       },
       latestWaist: { try await store.latestWaist() },
       waistSamples: { start, end in try await store.waistSamples(start: start, end: end) },
-      saveWaist: { inches, date in try await store.saveWaist(inches: inches, date: date) }
+      saveWaist: { inches, date in
+        do {
+          try await store.saveWaist(inches: inches, date: date)
+        } catch let error as HKError where
+          error.code == .errorAuthorizationDenied || error.code == .errorAuthorizationNotDetermined
+        {
+          throw HealthWriteError.denied
+        }
+      }
     )
   }
 }

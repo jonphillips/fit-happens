@@ -47,6 +47,10 @@ public struct HealthWaist: Equatable, Sendable {
   }
 }
 
+public enum HealthWriteError: Error, Equatable, Sendable {
+  case denied
+}
+
 public struct HealthActiveCalories: Equatable, Sendable {
   public var date: Date
   public var calories: Double

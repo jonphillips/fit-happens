@@ -3,6 +3,11 @@ import FitHappensCore
 import Sharing
 import SwiftUI
 
+enum WaistEntryError: Equatable {
+  case denied
+  case failed(String)
+}
+
 @MainActor
 @Observable
 final class WaistEntryModel: Identifiable {
@@ -11,7 +16,7 @@ final class WaistEntryModel: Identifiable {
 
   let id = UUID()
   var inches: Double
-  private(set) var error: String?
+  private(set) var error: WaistEntryError?
   private(set) var isSaving = false
 
   init(initialInches: Double) {
@@ -31,8 +36,11 @@ final class WaistEntryModel: Identifiable {
       try await healthClient.saveWaist(inches, savedAt)
       error = nil
       return HealthWaist(inches: inches, date: savedAt)
+    } catch HealthWriteError.denied {
+      error = .denied
+      return nil
     } catch {
-      self.error = error.localizedDescription
+      self.error = .failed(error.localizedDescription)
       return nil
     }
   }
@@ -57,28 +65,7 @@ struct WaistEntrySheet: View {
 
   private var entrySection: some View {
     Section {
-      HStack {
-        Button { model.inches = max(20, model.inches - 0.25) } label: {
-          Label("Decrease waist", systemImage: "minus.circle").labelStyle(.iconOnly)
-        }
-        .accessibilityLabel("Decrease waist by 0.25 inches")
-        TextField("Waist in inches", value: $model.inches, format: .number.precision(.fractionLength(2)))
-          .keyboardType(.decimalPad)
-          .multilineTextAlignment(.center)
-          .accessibilityLabel("Waist in inches")
-        Button { model.inches = min(60, model.inches + 0.25) } label: {
-          Label("Increase waist", systemImage: "plus.circle").labelStyle(.iconOnly)
-        }
-        .accessibilityLabel("Increase waist by 0.25 inches")
-      }
-      if let error = model.error {
-        Text(error).foregroundStyle(.red)
-        Text(
-          "Fit Happens can't write to Health. Turn on Waist Circumference in Settings → Health → "
-            + "Data Access & Devices → Fit Happens."
-        )
-          .font(.caption)
-      }
+      WaistEntryControls(model: model)
     } header: {
       Text("Waist this week")
     } footer: {
@@ -96,6 +83,43 @@ struct WaistEntrySheet: View {
       }
     }
     .disabled(!model.canSave)
+  }
+}
+
+struct WaistEntryControls: View {
+  @Bindable var model: WaistEntryModel
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      HStack {
+        Button { model.inches = max(20, model.inches - 0.25) } label: {
+          Label("Decrease waist", systemImage: "minus.circle").labelStyle(.iconOnly)
+        }
+        .accessibilityLabel("Decrease waist by 0.25 inches")
+        TextField("Waist in inches", value: $model.inches, format: .number.precision(.fractionLength(2)))
+          .keyboardType(.decimalPad)
+          .multilineTextAlignment(.center)
+          .font(.largeTitle.monospacedDigit())
+          .accessibilityLabel("Waist in inches")
+        Button { model.inches = min(60, model.inches + 0.25) } label: {
+          Label("Increase waist", systemImage: "plus.circle").labelStyle(.iconOnly)
+        }
+        .accessibilityLabel("Increase waist by 0.25 inches")
+      }
+      if let error = model.error {
+        switch error {
+        case .denied:
+          Text(
+            "Fit Happens can't write to Health. Turn on Waist Circumference in Settings → Health → "
+              + "Data Access & Devices → Fit Happens."
+          )
+            .font(.caption)
+            .foregroundStyle(.red)
+        case let .failed(message):
+          Text(message).font(.caption).foregroundStyle(.red)
+        }
+      }
+    }
   }
 }
 
