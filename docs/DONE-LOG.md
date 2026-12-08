@@ -3,6 +3,12 @@
 History, newest first. The PR that completes a dispatch adds its entry naming its branch
 (jon-platform ADR-0005 D5). No dispatch reads this file.
 
+## 2026-12-08 — Watch workouts complete automatically (`effort/watch-workout-completes`)
+
+- **Result:** Eligible Health strength workouts now complete the next workout in chronological order when the app opens. Fix a workout can remove any completion and dismiss its linked Health workout.
+- **Verification:** Ran against a461cdf (pushed to origin/effort/watch-workout-completes). Passed: xcodebuild -project FitHappens.xcodeproj -scheme FitHappens -destination generic/platform=iOS Simulator -skipMacroValidation -onlyUsePackageVersionsFromResolvedFile -derivedDataPath .build/DerivedData -clonedSourcePackagesDirPath .build/SourcePackages build; xcodebuild -resolvePackageDependencies -project FitHappens.xcodeproj -scheme FitHappens; swift test --package-path FitHappensInboxKit; swift test --package-path FitHappensMCP; swift test --package-path FitHappensCore; swiftlint lint --strict --quiet. Failed: none. Core, MCP, and InboxKit tests passed; strict SwiftLint and the iOS Simulator build passed.
+- **Owed:** watch-workout-completes's device gate, in [device-passes.md](device-passes.md).
+
 ## 2026-12-06 — The interval walk shows on Next Workout (`effort/walking-in-full-dispatch-2`)
 
 - **Result:** Next Workout now shows the program interval walk below Complete Workout, using the same details view as Program and a first-send hint until a walk has been sent to Watch. The walk remains separate from workout completion and rotation.
