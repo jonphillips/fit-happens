@@ -1,6 +1,5 @@
-# Next Up — Wednesday's waist goes into Health from Next Workout
+# Next Up — nothing dispatched
 
-**Slices:** effort `weekly-waist`
-**Briefs:** [docs/efforts/weekly-waist.md](efforts/weekly-waist.md)
-**Done when:** per the brief
+Nothing dispatched.
+
 **Owed:** see [device-passes.md](device-passes.md)

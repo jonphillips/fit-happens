@@ -1,6 +1,6 @@
 # Effort — Wednesday's waist goes into Health from Next Workout
 
-Status: Ready, after [chat-sees-activity](archive/chat-sees-activity.md)
+Status: Ready, after [chat-sees-activity](chat-sees-activity.md)
 Summary: From Wednesday until it's done, Next Workout asks for this week's waist. Saving writes a waist
 circumference sample to Apple Health, Activity shows the latest one, and the chat export carries them, so a
 chat can weigh waist beside body weight.
@@ -25,7 +25,7 @@ evaluate how I'm doing on the program."
 
 ## Dispatch 1 — Build
 
-Builds on [chat-sees-activity](archive/chat-sees-activity.md)'s export and `readHealth`; start after it merges.
+Builds on [chat-sees-activity](chat-sees-activity.md)'s export and `readHealth`; start after it merges.
 
 ### When it's due (Core, `WaistCheckIn`)
 
