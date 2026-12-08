@@ -7,7 +7,8 @@ third app on the iCloud Drive transport, after Yes Chef and Galavant.*
 
 Summary: A local `fithappens-mcp` helper gives a ChatGPT or Claude chat three read tools and one write
 tool. `get_program`, `get_history`, and `get_activity` read an export the iPhone writes to iCloud
-Drive, which includes walks and body weight from Health.
+Drive, which includes walks, body weight, and each day's miles and active calories from Health
+(amended 2026-12-08).
 `propose_program` checks a program contract with the app's own code and stages it into the inbox. The
 Program screen lists staged proposals, and tapping one opens the review that a paste opens. **Apply**
 is still the only write.
@@ -83,6 +84,15 @@ The switch gates only chat access, and M4 decides how readings are gated.
   and anything ADR-0004 D1 doesn't already read, stay out. The Health part is read when the export is
   written. A failed or empty read still writes the program part, and `get_activity` says "Nothing
   from Health yet" (ADR-0004 D4).
+  *Amended 2026-12-08, Jon's call ([chat-sees-activity](../efforts/chat-sees-activity.md)):* **what a chat
+  sees from Health is what the Activity screen shows, and the app stays the filter.** A chat never reads
+  Health itself. The export gains an optional `dailyActivity`: each day's total miles (walking + running,
+  as the calendar counts them since ADR-0004 D2's 2026-12-06 amendment) and active calories (as the
+  chart sums them), keyed by a local `yyyy-MM-dd` day, with the export's own day marked `partial`.
+  `get_activity` returns those rows as `days`. `walks` stays the walking workouts, so their `minutes` still
+  tell an interval walk from a stroll. The field is additive; the export stays version 1. Strength
+  workouts from Health still stay out: a Watch workout becomes a completion (ADR-0004 D3, amended
+  2026-12-08), which `get_history` carries.
 - **Written** on background and from a **Refresh** button beside the switch, through
   `ChatAccessExportWriter`, throttled to one per 15 minutes. Results report the export's age and are
   size-capped. "No export yet" tells Jon to open Fit Happens and tap Refresh.
@@ -167,4 +177,5 @@ No kit change is expected. If one turns out to be needed, it's shared code, so i
 | **Auto-apply staged proposals** | Rejected: ADR-0002 D3 and ADR-0007 D3. The tap in the app is the only write. |
 | **Keep only the newest proposal** | Rejected: D5. |
 | **Leave Health out of the export** | Rejected by Jon (2026-11-19): body weight and walks are part of what a chat should weigh. ADR-0004 is amended for this one copy. |
+| **Give the chat its own Health access** | Rejected by Jon (2026-12-08): the helper runs on the Mac and Health lives on the phone, and the app is the one place that decides what leaves it. A chat sees what the Activity screen shows (D3, amended 2026-12-08). |
 | **A Settings screen for the switch** | Rejected: a fourth screen for one toggle. The Program screen already owns everything chat can change. |
