@@ -75,8 +75,10 @@ contract. After that the app, not the Markdown, is the source of truth.
 ## The scale
 
 A Bluetooth scale in the house is read by a headless listener on the always-on Mac mini. Readings
-reach the iPhone app, which writes Jon's into Apple Health as body mass (ADR-0005). Other people use
-the scale too, so readings are matched to Jon by weight band, and borderline ones ask.
+reach the iPhone app, which writes Jon's into Apple Health as body mass and body fat % (ADR-0005). Other
+people use the scale too, so readings are matched to Jon by weight band, and borderline ones ask. Only the
+first of each day counts. The scale is a Renpho ES-CS20M (*chosen 2026-12-11*); Renpho's app isn't used.
+Body fat goes to Health only, to judge after a few weeks.
 
 ## Phases
 
@@ -84,7 +86,7 @@ the scale too, so readings are matched to Jon by weight band, and borderline one
    Useful on its own, without Health.
 2. **Health.** The Activity view and Watch-workout linking (ADR-0004).
 3. **Chat access.** Read tools and `propose_program` over the MCP tunnel (ADR-0002, jon-platform ADR-0007).
-4. **Scale.** The Mac listener and body-mass writes (ADR-0005). Waits on buying a suitable scale.
+4. **Scale.** The Mac listener and body-mass writes (ADR-0005), as the [scale](efforts/scale.md) effort.
 
 Health comes before chat access (Jon, 2026-11-16): it pays off every day.
 

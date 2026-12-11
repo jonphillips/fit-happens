@@ -8,7 +8,8 @@ Seeded 2026-11-15.
 - **Does `.hiking` count as a walk?** (ADR-0004 D2.) M2 leaves it out until Jon says otherwise.
   Once walking-in-full ships, a hike's miles count anyway (daily distance); this is only about the walk icon.
 - **Scale band widths.** A starting point of ±3 lb inner, ±8 lb outer (ADR-0005 D4).
-- **Which scale.** It has to meet ADR-0005 D1. Check range from where it'll sit to the mini.
+- **Is body fat % worth keeping?** Written to Health only from the scale effort on (ADR-0005 D5). Look at a
+  few weeks of it in the Health app, then keep it, or stop writing it.
 
 ## To verify
 
