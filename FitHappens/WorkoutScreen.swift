@@ -1,10 +1,12 @@
 import FitHappensCore
+import FitHappensInboxKit
 import SwiftUI
 
 struct WorkoutScreen: View {
   @State private var model = WorkoutScreenModel()
   @State private var showingLastDone = false
   @Environment(CompletionCorrectionsModel.self) private var correctionsModel
+  @Environment(ScaleReadingsModel.self) private var scaleReadingsModel
   @Binding var selectedTab: AppTab
   @Environment(\.scenePhase) private var scenePhase
 
@@ -46,6 +48,7 @@ struct WorkoutScreen: View {
           systemImage: "dumbbell",
           description: Text("Import a workout program to get started.")
         )
+        scaleReadingSection
         Button("Import Program", systemImage: "doc.text") { selectedTab = .program }
           .buttonStyle(.borderedProminent)
         HealthAccessSection(access: model.healthReadAccess) {
@@ -57,6 +60,7 @@ struct WorkoutScreen: View {
 
   private func workout(_ overview: WorkoutOverview) -> some View {
     List {
+      scaleReadingSection
       WorkoutSummaryRow(overview: overview) { showingLastDone = true }
 
       if model.isWaistDue {
@@ -89,6 +93,37 @@ struct WorkoutScreen: View {
 
       CompleteWorkoutRow(action: model.completeWorkoutButtonTapped)
       if let walk = overview.intervalWalk { intervalWalkSection(walk) }
+    }
+  }
+
+  @ViewBuilder
+  private var scaleReadingSection: some View {
+    if !scaleReadingsModel.rows.isEmpty || scaleReadingsModel.message != nil {
+      Section("Is this you?") {
+        ForEach(scaleReadingsModel.rows) { row in
+          VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 4) {
+              Text("\(row.pounds, format: .number.precision(.fractionLength(1))) lb")
+              Text("·")
+              Text(row.reading.takenAt, format: .dateTime.month().day().hour().minute())
+            }
+            .font(.headline)
+            HStack {
+              Button("Yes") { Task { await scaleReadingsModel.answer(row, isJon: true) } }
+                .buttonStyle(.borderedProminent)
+              Button("No", role: .destructive) { Task { await scaleReadingsModel.answer(row, isJon: false) } }
+                .buttonStyle(.bordered)
+            }
+            if let error = scaleReadingsModel.rowErrors[row.id] {
+              Text(error).font(.caption).foregroundStyle(.red)
+            }
+          }
+          .padding(.vertical, 4)
+        }
+        if let message = scaleReadingsModel.message {
+          Text(message).font(.caption).foregroundStyle(.secondary)
+        }
+      }
     }
   }
 

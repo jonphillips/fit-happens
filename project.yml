@@ -27,6 +27,8 @@ packages:
     path: ../jon-platform/packages/ChatAccessKit
   FitHappensInboxKit:
     path: FitHappensInboxKit
+  LLMHandoffKit:
+    path: ../jon-platform/packages/LLMHandoffKit
 targets:
   FitHappens:
     type: application
@@ -70,7 +72,7 @@ targets:
             NSUbiquitousContainerName: jon-platform
             NSUbiquitousContainerSupportedFolderLevels: Any
         NSHealthShareUsageDescription: Fit Happens reads your workouts, walking distance, active calories, body weight, and waist circumference to show recent activity and effort and to link Watch workouts to your program.
-        NSHealthUpdateUsageDescription: Fit Happens saves the waist measurement you enter to Health. It writes nothing else.
+        NSHealthUpdateUsageDescription: Fit Happens saves the waist measurement you enter and your weight and body fat from the bathroom scale to Health. It writes nothing else.
         UTExportedTypeDeclarations:
           - UTTypeConformsTo:
               - public.data
@@ -99,10 +101,57 @@ targets:
         product: ChatAccessKit
       - package: FitHappensInboxKit
         product: FitHappensInboxKit
+  FitHappensScaleListener:
+    type: application
+    platform: macOS
+    deploymentTarget: "27.0"
+    sources:
+      - FitHappensScaleListener
+    dependencies:
+      - package: FitHappensCore
+        product: FitHappensCore
+      - package: ChatAccessKit
+        product: ChatAccessKit
+      - package: LLMHandoffKit
+        product: LLMHandoffKit
+      - package: swift-dependencies
+        product: Dependencies
+    postBuildScripts:
+      - name: Install scale listener agent definition
+        inputFiles:
+          - $(SRCROOT)/FitHappensScaleListener/FitHappensScaleListener.plist
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(CONTENTS_FOLDER_PATH)/Library/LaunchAgents/FitHappensScaleListener.plist
+        script: |
+          set -euo pipefail
+          destination="$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH/Library/LaunchAgents"
+          mkdir -p "$destination"
+          cp "$SRCROOT/FitHappensScaleListener/FitHappensScaleListener.plist" "$destination/FitHappensScaleListener.plist"
+    info:
+      path: FitHappensScaleListener/Info.plist
+      properties:
+        CFBundleDisplayName: Fit Happens Scale Listener
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSBluetoothAlwaysUsageDescription: Fit Happens listens for the bathroom scale and sends its readings to your iPhone.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jonphillips.fithappens.scalelistener
+        PRODUCT_NAME: Fit Happens Scale Listener
+        GENERATE_INFOPLIST_FILE: NO
+        ENABLE_APP_SANDBOX: NO
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_STYLE: Automatic
 schemes:
   FitHappens:
     build:
       targets:
         FitHappens: all
+    run:
+      config: Debug
+  FitHappensScaleListener:
+    build:
+      targets:
+        FitHappensScaleListener: all
     run:
       config: Debug
