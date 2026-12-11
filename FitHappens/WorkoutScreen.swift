@@ -98,7 +98,7 @@ struct WorkoutScreen: View {
 
   @ViewBuilder
   private var scaleReadingSection: some View {
-    if !scaleReadingsModel.rows.isEmpty || scaleReadingsModel.message != nil {
+    if !scaleReadingsModel.rows.isEmpty {
       Section("Is this you?") {
         ForEach(scaleReadingsModel.rows) { row in
           VStack(alignment: .leading, spacing: 8) {

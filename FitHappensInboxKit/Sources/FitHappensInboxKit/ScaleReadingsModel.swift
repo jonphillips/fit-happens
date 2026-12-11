@@ -4,6 +4,7 @@ import FitHappensCore
 import Foundation
 import LLMHandoffKit
 import Observation
+import OSLog
 
 public struct ScaleReadingInboxRow: Identifiable, Equatable, Sendable {
   public var snapshot: ChatInboxSnapshot
@@ -24,6 +25,7 @@ public struct ScaleReadingInboxRow: Identifiable, Equatable, Sendable {
 @Observable
 public final class ScaleReadingsModel {
   private static let kind = ChatInboxItemKind(fileExtension: "fhreading", expiresUnclaimed: true, datesProcessedByClaim: true)
+  private static let logger = Logger(subsystem: "com.jonphillips.fithappens", category: "scale-inbox")
 
   @ObservationIgnored @Dependency(\.date.now) private var now
   @ObservationIgnored @Dependency(\.calendar) private var calendar
@@ -71,6 +73,7 @@ public final class ScaleReadingsModel {
       await processReadings()
     } catch {
       guard generation == currentGeneration else { return }
+      Self.logger.error("Unable to prepare scale inbox: \(error.localizedDescription, privacy: .public)")
       message = error.localizedDescription
     }
   }
@@ -102,6 +105,7 @@ public final class ScaleReadingsModel {
       isProcessing = false
       await processReadings()
     } catch {
+      Self.logger.error("Unable to answer scale reading: \(error.localizedDescription, privacy: .public)")
       rowErrors[row.id] = error.localizedDescription
       message = error.localizedDescription
     }
@@ -123,6 +127,7 @@ public final class ScaleReadingsModel {
         decoded.append(ScaleReadingInboxRow(snapshot: snapshot, reading: reading))
         rowErrors[snapshot.url] = nil
       } catch {
+        Self.logger.error("Unable to read scale reading: \(error.localizedDescription, privacy: .public)")
         rowErrors[snapshot.url] = error.localizedDescription
       }
     }
@@ -132,11 +137,13 @@ public final class ScaleReadingsModel {
     do {
       latestBodyMass = try await healthClient.latestBodyMass()
     } catch {
+      Self.logger.error("Unable to read latest body mass: \(error.localizedDescription, privacy: .public)")
       message = error.localizedDescription
       rows = []
       return
     }
 
+    var comparisonBodyMassPounds = latestBodyMass?.pounds
     var samplesByDay: [Date: [HealthBodyMass]] = [:]
     var pendingDays: Set<Date> = []
     var failedDays: Set<Date> = []
@@ -152,7 +159,7 @@ public final class ScaleReadingsModel {
         let readingPounds = row.pounds
         let decision = ScaleAttribution.decide(
           readingPounds: readingPounds,
-          latestBodyMassPounds: latestBodyMass?.pounds,
+          latestBodyMassPounds: comparisonBodyMassPounds,
           dayHasSample: !(samplesByDay[day]?.isEmpty ?? true),
           dayHasPendingAsk: pendingDays.contains(day)
         )
@@ -160,10 +167,12 @@ public final class ScaleReadingsModel {
         case .write:
           do {
             try await healthClient.saveScaleReading(row.reading)
+            comparisonBodyMassPounds = readingPounds
             try await files.claim(folder, row.id, Self.kind)
             forget(row.id)
             samplesByDay[day, default: []].append(HealthBodyMass(pounds: readingPounds, date: row.reading.takenAt))
           } catch {
+            Self.logger.error("Unable to save scale reading: \(error.localizedDescription, privacy: .public)")
             rowErrors[row.id] = error.localizedDescription
             message = error.localizedDescription
             failedDays.insert(day)
@@ -178,6 +187,7 @@ public final class ScaleReadingsModel {
           break
         }
       } catch {
+        Self.logger.error("Unable to process scale reading: \(error.localizedDescription, privacy: .public)")
         rowErrors[row.id] = error.localizedDescription
         message = error.localizedDescription
         failedDays.insert(day)
