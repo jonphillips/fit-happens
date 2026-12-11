@@ -18,7 +18,7 @@ on body fat: "Let's do body fat% into Health and see what we think of the data."
   every day.
 - **The weigh day starts at 4 am** (ADR-0005 D4).
 
-**Decisions:** ADR-0005 (amended 2026-12-11 in this plan PR). Protocol: [scale-protocol.md](../scale-protocol.md).
+**Decisions:** ADR-0005 (amended 2026-12-11 in this plan PR). Protocol: [scale-protocol.md](../../scale-protocol.md).
 Seam: jon-platform `SEAM-LEDGER.md` § Headless Mac listener; this is its second consumer, so note the evidence
 there at closeout, nothing more.
 
@@ -26,7 +26,7 @@ there at closeout, nothing more.
 
 ### Protocol (Core, `ScaleProtocol`, pure)
 
-- **Frames:** build the four outgoing frames of [scale-protocol.md](../scale-protocol.md) and parse the
+- **Frames:** build the four outgoing frames of [scale-protocol.md](../../scale-protocol.md) and parse the
   incoming ones (`11`, `14`, `18`; everything else is ignored). One `allowedWrite(_:)` check that refuses any
   frame not in exactly those four shapes, including a non-zero mode byte in `90` (ADR-0005 D2).
 - **A session value** fed one incoming frame at a time, returning the frames to send and, at most once per

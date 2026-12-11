@@ -3,6 +3,12 @@
 History, newest first. The PR that completes a dispatch adds its entry naming its branch
 (jon-platform ADR-0005 D5). No dispatch reads this file.
 
+## 2026-12-11 — The scale feeds Health through the mini (`effort/scale`)
+
+- **Result:** Added the Renpho listener, protocol and inbox handling, phone attribution, Health writes, and the “Is this you?” prompt.
+- **Verification:** Ran against ad6c470 (pushed to origin/effort/scale). Passed: xcodebuild -project FitHappens.xcodeproj -scheme FitHappensScaleListener -configuration Release -derivedDataPath .build/scale-listener-release build; xcodebuild -project FitHappens.xcodeproj -scheme FitHappens -destination generic/platform=iOS Simulator -skipMacroValidation -onlyUsePackageVersionsFromResolvedFile -derivedDataPath .build/DerivedData -clonedSourcePackagesDirPath .build/SourcePackages build; xcodebuild -resolvePackageDependencies -project FitHappens.xcodeproj -scheme FitHappens; swift test --package-path FitHappensInboxKit; swift test --package-path FitHappensMCP; swift test --package-path FitHappensCore; swiftlint lint --strict --quiet. Failed: none. The pushed head passed check-drift.sh: SwiftLint, 119 Core tests, 9 inbox tests, 1 MCP helper test, and the iPhone build. The listener Release build also passed.
+- **Owed:** scale's device gate, in [device-passes.md](device-passes.md).
+
 ## 2026-12-08 — Wednesday waist to Health (`effort/weekly-waist`)
 
 - **Result:** Added the Wednesday waist check-in on Next Workout, Apple Health reading and writing, Activity display and correction entry, and waist samples in the chat activity export.
