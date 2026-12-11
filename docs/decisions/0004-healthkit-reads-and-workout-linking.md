@@ -31,6 +31,9 @@ written**. Jon enters it weekly on Next Workout, and the app saves it to Health 
 Health stays the one store and the app reads it back like body mass. It's the second write, and the only one before
 the scale. Both go in the existing authorization request.
 
+*Amended 2026-12-11, Jon's call ([scale](../efforts/scale.md)):* the scale's writes are body mass **and body fat
+percentage**, one each per weigh day (ADR-0005 D4, D5). Body fat is written, not read.
+
 ### D2 — Queries
 
 - **Walks:** workouts of activity type `.walking` in the window. Distance comes from each workout's

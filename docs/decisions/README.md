@@ -8,5 +8,5 @@ Settled choices for Fit Happens, one line each. House-wide decisions live in jon
 - [ADR-0003](0003-completion-snapshots-and-rotation.md) — Completions snapshot the prescription as rows; rotation is derived.
 - [ADR-0004](0004-healthkit-reads-and-workout-linking.md) — Narrow HealthKit reads; link the Watch workout instead of starting one; hand the interval walk to the Watch through WorkoutKit.
 - [ADR-0006](0006-chat-access.md) — Chat access: read tools over an export, and `propose_program` staging into the review.
-- [ADR-0005](0005-scale-readings-through-the-mini.md) — Scale readings via a Mac listener, the iCloud Drive inbox, and Jon's weight band.
+- [ADR-0005](0005-scale-readings-through-the-mini.md) — Scale readings (Renpho ES-CS20M) via a Mac listener and the iCloud Drive inbox; Jon's weight band picks his, and the first of each day goes to Health as body mass and body fat %.
 - [ADR-0007](0007-testflight-and-production.md) — TestFlight from the mini, and the move to CloudKit Production by backup and restore.
