@@ -9,6 +9,16 @@ History, newest first. The PR that completes a dispatch adds its entry naming it
 - **Verification:** Ran against ad6c470 (pushed to origin/effort/scale). Passed: xcodebuild -project FitHappens.xcodeproj -scheme FitHappensScaleListener -configuration Release -derivedDataPath .build/scale-listener-release build; xcodebuild -project FitHappens.xcodeproj -scheme FitHappens -destination generic/platform=iOS Simulator -skipMacroValidation -onlyUsePackageVersionsFromResolvedFile -derivedDataPath .build/DerivedData -clonedSourcePackagesDirPath .build/SourcePackages build; xcodebuild -resolvePackageDependencies -project FitHappens.xcodeproj -scheme FitHappens; swift test --package-path FitHappensInboxKit; swift test --package-path FitHappensMCP; swift test --package-path FitHappensCore; swiftlint lint --strict --quiet. Failed: none. The pushed head passed check-drift.sh: SwiftLint, 119 Core tests, 9 inbox tests, 1 MCP helper test, and the iPhone build. The listener Release build also passed.
 - **Owed:** scale's device gate, in [device-passes.md](device-passes.md).
 
+## 2026-12-09 — Device passes as a run sheet (`plan/device-pass-run-sheet`)
+
+- **Result:** `device-passes.md` gains a run sheet: the seven gates as four sittings (the mini, the iPhone with
+  ChatGPT, the interval walk, the next strength workout), each step naming the gates it serves. The gates are
+  unchanged. The strength sitting adds a one-minute stand-in Watch workout, moved a day back, so Jon removes a
+  non-latest Watch-linked entry without losing real history or shifting the rotation.
+- **Verification:** TestFlight build 68 is tagged at 9e277e8, `main`, so no build is owed. The installed
+  `fithappens-mcp` dates from 2026-11-26, so the sheet starts with `install-mcp-helper`. UI names are checked
+  against the source at 9e277e8.
+
 ## 2026-12-08 — Wednesday waist to Health (`effort/weekly-waist`)
 
 - **Result:** Added the Wednesday waist check-in on Next Workout, Apple Health reading and writing, Activity display and correction entry, and waist samples in the chat activity export.
