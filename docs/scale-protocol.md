@@ -44,6 +44,10 @@ Sent once per power-on frame, in this order. Nothing is sent at connect.
 
 Any frame not of these four exact shapes must not be written (ADR-0005 D2).
 
+When Jon's profile file is missing or unreadable, the listener sends the synthetic guest profile used in
+the run below (male, 1980-01-01, 170.0 cm). It is only a valid scale handshake profile; the listener never
+attributes body-fat results from this fallback to Jon.
+
 ## The 2026-12-11 run
 
 On carpet, in socks, with a made-up guest profile (male, 1980-01-01, 170.0 cm, 70.00 kg):

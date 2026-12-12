@@ -172,11 +172,13 @@ public struct HealthClient: Sendable {
   public var walkingWorkouts: @Sendable (Date, Date) async throws -> [HealthWalkingWorkout]
   public var latestBodyMass: @Sendable () async throws -> HealthBodyMass?
   public var bodyMassSamples: @Sendable (Date, Date) async throws -> [HealthBodyMass]
+  public var fitHappensBodyMassSamples: @Sendable (Date, Date) async throws -> [HealthBodyMass]
   public var activeCalories: @Sendable (Date, Date, Calendar) async throws -> [HealthActiveCalories]
   public var walkingDistance: @Sendable (Date, Date, Calendar) async throws -> [HealthDailyDistance]
   public var latestWaist: @Sendable () async throws -> HealthWaist?
   public var waistSamples: @Sendable (Date, Date) async throws -> [HealthWaist]
   public var saveWaist: @Sendable (Double, Date) async throws -> Void
+  public var saveScaleReading: @Sendable (ScaleReading) async throws -> Void
 
   public init(
     requestReadAuthorization: @escaping @Sendable (HealthAuthorizationRequestTrigger) async throws -> HealthReadAccess,
@@ -184,22 +186,26 @@ public struct HealthClient: Sendable {
     walkingWorkouts: @escaping @Sendable (Date, Date) async throws -> [HealthWalkingWorkout],
     latestBodyMass: @escaping @Sendable () async throws -> HealthBodyMass?,
     bodyMassSamples: @escaping @Sendable (Date, Date) async throws -> [HealthBodyMass],
+    fitHappensBodyMassSamples: @escaping @Sendable (Date, Date) async throws -> [HealthBodyMass],
     activeCalories: @escaping @Sendable (Date, Date, Calendar) async throws -> [HealthActiveCalories],
     walkingDistance: @escaping @Sendable (Date, Date, Calendar) async throws -> [HealthDailyDistance],
     latestWaist: @escaping @Sendable () async throws -> HealthWaist?,
     waistSamples: @escaping @Sendable (Date, Date) async throws -> [HealthWaist],
-    saveWaist: @escaping @Sendable (Double, Date) async throws -> Void
+    saveWaist: @escaping @Sendable (Double, Date) async throws -> Void,
+    saveScaleReading: @escaping @Sendable (ScaleReading) async throws -> Void
   ) {
     self.requestReadAuthorization = requestReadAuthorization
     self.strengthWorkouts = strengthWorkouts
     self.walkingWorkouts = walkingWorkouts
     self.latestBodyMass = latestBodyMass
     self.bodyMassSamples = bodyMassSamples
+    self.fitHappensBodyMassSamples = fitHappensBodyMassSamples
     self.activeCalories = activeCalories
     self.walkingDistance = walkingDistance
     self.latestWaist = latestWaist
     self.waistSamples = waistSamples
     self.saveWaist = saveWaist
+    self.saveScaleReading = saveScaleReading
   }
 
   public static let unimplemented = Self(
@@ -208,11 +214,13 @@ public struct HealthClient: Sendable {
     walkingWorkouts: { _, _ in fatalError("HealthClient is not configured") },
     latestBodyMass: { fatalError("HealthClient is not configured") },
     bodyMassSamples: { _, _ in fatalError("HealthClient is not configured") },
+    fitHappensBodyMassSamples: { _, _ in fatalError("HealthClient is not configured") },
     activeCalories: { _, _, _ in fatalError("HealthClient is not configured") },
     walkingDistance: { _, _, _ in fatalError("HealthClient is not configured") },
     latestWaist: { fatalError("HealthClient is not configured") },
     waistSamples: { _, _ in fatalError("HealthClient is not configured") },
-    saveWaist: { _, _ in fatalError("HealthClient is not configured") }
+    saveWaist: { _, _ in fatalError("HealthClient is not configured") },
+    saveScaleReading: { _ in fatalError("HealthClient is not configured") }
   )
 
   public static let preview = Self(
@@ -221,8 +229,10 @@ public struct HealthClient: Sendable {
     walkingWorkouts: { _, _ in [] },
     latestBodyMass: { nil },
     bodyMassSamples: { _, _ in [] },
+    fitHappensBodyMassSamples: { _, _ in [] },
     activeCalories: { _, _, _ in [] },
-    walkingDistance: { _, _, _ in [] }, latestWaist: { nil }, waistSamples: { _, _ in [] }, saveWaist: { _, _ in }
+    walkingDistance: { _, _, _ in [] }, latestWaist: { nil }, waistSamples: { _, _ in [] }, saveWaist: { _, _ in },
+    saveScaleReading: { _ in }
   )
 
   public static let test = Self(
@@ -231,8 +241,10 @@ public struct HealthClient: Sendable {
     walkingWorkouts: { _, _ in [] },
     latestBodyMass: { nil },
     bodyMassSamples: { _, _ in [] },
+    fitHappensBodyMassSamples: { _, _ in [] },
     activeCalories: { _, _, _ in [] },
-    walkingDistance: { _, _, _ in [] }, latestWaist: { nil }, waistSamples: { _, _ in [] }, saveWaist: { _, _ in }
+    walkingDistance: { _, _, _ in [] }, latestWaist: { nil }, waistSamples: { _, _ in [] }, saveWaist: { _, _ in },
+    saveScaleReading: { _ in }
   )
 }
 

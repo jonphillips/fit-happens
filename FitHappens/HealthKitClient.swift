@@ -16,6 +16,7 @@ enum HealthKitClient {
       walkingWorkouts: { start, end in try await store.walkingWorkouts(start: start, end: end) },
       latestBodyMass: { try await store.latestBodyMass() },
       bodyMassSamples: { start, end in try await store.bodyMassSamples(start: start, end: end) },
+      fitHappensBodyMassSamples: { start, end in try await store.fitHappensBodyMassSamples(start: start, end: end) },
       activeCalories: { start, end, calendar in
         try await store.activeCalories(start: start, end: end, calendar: calendar)
       },
@@ -27,6 +28,15 @@ enum HealthKitClient {
       saveWaist: { inches, date in
         do {
           try await store.saveWaist(inches: inches, date: date)
+        } catch let error as HKError where
+          error.code == .errorAuthorizationDenied || error.code == .errorAuthorizationNotDetermined
+        {
+          throw HealthWriteError.denied
+        }
+      },
+      saveScaleReading: { reading in
+        do {
+          try await store.saveScaleReading(reading)
         } catch let error as HKError where
           error.code == .errorAuthorizationDenied || error.code == .errorAuthorizationNotDetermined
         {
@@ -82,7 +92,9 @@ private actor HealthStore {
     ]
   }
 
-  private static var shareTypes: Set<HKSampleType> { [HKQuantityType(.waistCircumference)] }
+  private static var shareTypes: Set<HKSampleType> {
+    [HKQuantityType(.waistCircumference), HKQuantityType(.bodyMass), HKQuantityType(.bodyFatPercentage)]
+  }
 
   private static func requestStatus(for store: HKHealthStore) async throws -> HKAuthorizationRequestStatus {
     let status = try await withCheckedThrowingContinuation {
@@ -155,18 +167,11 @@ private actor HealthStore {
   }
 
   func bodyMassSamples(start: Date, end: Date) async throws -> [HealthBodyMass] {
-    guard HKHealthStore.isHealthDataAvailable() else {
-      return []
-    }
-    let type = HKQuantityType(.bodyMass)
-    let predicate = HKQuery.predicateForSamples(withStart: start, end: end, options: [.strictEndDate])
-    let descriptor = HKSampleQueryDescriptor(
-      predicates: [.quantitySample(type: type, predicate: predicate)],
-      sortDescriptors: [SortDescriptor(\.endDate)], limit: nil
-    )
-    return try await descriptor.result(for: store).map {
-      HealthBodyMass(pounds: $0.quantity.doubleValue(for: .pound()), date: $0.endDate)
-    }
+    try await bodyMassSamples(start: start, end: end, onlyFromThisApp: false)
+  }
+
+  func fitHappensBodyMassSamples(start: Date, end: Date) async throws -> [HealthBodyMass] {
+    try await bodyMassSamples(start: start, end: end, onlyFromThisApp: true)
   }
 
   func latestWaist() async throws -> HealthWaist? {
@@ -281,5 +286,53 @@ private actor HealthStore {
 
   private enum HealthStoreError: Error {
     case unavailable
+  }
+}
+
+private extension HealthStore {
+  func bodyMassSamples(start: Date, end: Date, onlyFromThisApp: Bool) async throws -> [HealthBodyMass] {
+    guard HKHealthStore.isHealthDataAvailable() else {
+      return []
+    }
+    let type = HKQuantityType(.bodyMass)
+    let datePredicate = HKQuery.predicateForSamples(withStart: start, end: end, options: [.strictEndDate])
+    let predicate: NSPredicate = onlyFromThisApp
+      ? NSCompoundPredicate(andPredicateWithSubpredicates: [
+        datePredicate, HKQuery.predicateForObjects(from: .default())
+      ])
+      : datePredicate
+    let descriptor = HKSampleQueryDescriptor(
+      predicates: [.quantitySample(type: type, predicate: predicate)],
+      sortDescriptors: [SortDescriptor(\.endDate)], limit: nil
+    )
+    return try await descriptor.result(for: store).map {
+      HealthBodyMass(pounds: $0.quantity.doubleValue(for: .pound()), date: $0.endDate)
+    }
+  }
+
+  func saveScaleReading(_ reading: ScaleReading) async throws {
+    guard HKHealthStore.isHealthDataAvailable() else {
+      throw HealthStoreError.unavailable
+    }
+    let mass = HKQuantitySample(
+      type: HKQuantityType(.bodyMass),
+      quantity: HKQuantity(unit: .gramUnit(with: .kilo), doubleValue: reading.kilograms),
+      start: reading.takenAt,
+      end: reading.takenAt,
+      metadata: [HKMetadataKeySyncIdentifier: "\(reading.id.uuidString).mass", HKMetadataKeySyncVersion: 1,
+                 HKMetadataKeyWasUserEntered: false]
+    )
+    var samples: [HKObject] = [mass]
+    if let bodyFatPercent = reading.bodyFatPercent {
+      samples.append(HKQuantitySample(
+        type: HKQuantityType(.bodyFatPercentage),
+        quantity: HKQuantity(unit: .percent(), doubleValue: reading.bodyFatFraction ?? bodyFatPercent / 100),
+        start: reading.takenAt,
+        end: reading.takenAt,
+        metadata: [HKMetadataKeySyncIdentifier: "\(reading.id.uuidString).fat", HKMetadataKeySyncVersion: 1,
+                   HKMetadataKeyWasUserEntered: false]
+      ))
+    }
+    try await store.save(samples)
   }
 }

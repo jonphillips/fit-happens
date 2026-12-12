@@ -8,6 +8,7 @@ let package = Package(
     .library(name: "FitHappensInboxKit", targets: ["FitHappensInboxKit"]),
   ],
   dependencies: [
+    .package(path: "../FitHappensCore"),
     .package(path: "../../jon-platform/packages/ChatAccessKit"),
     .package(path: "../../jon-platform/packages/LLMHandoffKit"),
     .package(url: "https://github.com/pointfreeco/swift-dependencies", from: "1.0.0"),
@@ -15,6 +16,7 @@ let package = Package(
   ],
   targets: [
     .target(name: "FitHappensInboxKit", dependencies: [
+      .product(name: "FitHappensCore", package: "FitHappensCore"),
       .product(name: "ChatAccessKit", package: "ChatAccessKit"),
       .product(name: "LLMHandoffKit", package: "LLMHandoffKit"),
       .product(name: "Dependencies", package: "swift-dependencies"),
@@ -22,6 +24,7 @@ let package = Package(
     ]),
     .testTarget(name: "FitHappensInboxKitTests", dependencies: [
       "FitHappensInboxKit",
+      .product(name: "FitHappensCore", package: "FitHappensCore"),
       .product(name: "ChatAccessKit", package: "ChatAccessKit"),
       .product(name: "LLMHandoffKit", package: "LLMHandoffKit"),
       .product(name: "Dependencies", package: "swift-dependencies"),

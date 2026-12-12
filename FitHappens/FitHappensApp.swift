@@ -8,6 +8,7 @@ import SwiftUI
 struct FitHappensApp: App {
   @State private var selectedTab = AppTab.workout
   @State private var chatInbox = ChatInboxModel()
+  @State private var scaleReadingsModel = ScaleReadingsModel()
   @State private var chatAccessModel = ChatAccessExportModel()
   @State private var correctionsModel = CompletionCorrectionsModel()
   @State private var iCloudSyncModel = ICloudSyncModel()
@@ -34,6 +35,7 @@ struct FitHappensApp: App {
       FitHappensScene(
         selectedTab: $selectedTab,
         chatInbox: chatInbox,
+        scaleReadingsModel: scaleReadingsModel,
         chatAccessModel: chatAccessModel,
         correctionsModel: correctionsModel,
         iCloudSyncModel: iCloudSyncModel,
@@ -46,6 +48,7 @@ struct FitHappensApp: App {
 private struct FitHappensScene: View {
   @Binding var selectedTab: AppTab
   var chatInbox: ChatInboxModel
+  var scaleReadingsModel: ScaleReadingsModel
   var chatAccessModel: ChatAccessExportModel
   var correctionsModel: CompletionCorrectionsModel
   var iCloudSyncModel: ICloudSyncModel
@@ -73,8 +76,12 @@ private struct FitHappensScene: View {
       }
     }
     .environment(chatInbox)
+    .environment(scaleReadingsModel)
     .environment(correctionsModel)
-    .task { await chatInbox.prepare() }
+    .task {
+      await chatInbox.prepare()
+      await scaleReadingsModel.prepare()
+    }
     .task { await automaticBackupModel.runIfDue() }
     .onChange(of: scenePhase) { _, phase in
       guard phase == .active else {
@@ -92,6 +99,7 @@ private struct FitHappensScene: View {
 
   private func sceneBecameActive() async {
     await chatInbox.prepare()
+    await scaleReadingsModel.prepare()
     await iCloudSyncModel.startIfEnabled()
     await automaticBackupModel.runIfDue()
   }

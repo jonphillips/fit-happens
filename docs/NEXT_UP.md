@@ -1,6 +1,5 @@
-# Next Up — The scale feeds Health through the mini
+# Next Up — nothing dispatched
 
-**Slices:** effort `scale`
-**Briefs:** [docs/efforts/scale.md](efforts/scale.md)
-**Done when:** per the brief
+Nothing dispatched.
+
 **Owed:** see [device-passes.md](device-passes.md)

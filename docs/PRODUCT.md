@@ -86,7 +86,7 @@ Body fat goes to Health only, to judge after a few weeks.
    Useful on its own, without Health.
 2. **Health.** The Activity view and Watch-workout linking (ADR-0004).
 3. **Chat access.** Read tools and `propose_program` over the MCP tunnel (ADR-0002, jon-platform ADR-0007).
-4. **Scale.** The Mac listener and body-mass writes (ADR-0005), as the [scale](efforts/scale.md) effort.
+4. **Scale.** The Mac listener and body-mass writes (ADR-0005), as the [scale](efforts/archive/scale.md) effort.
 
 Health comes before chat access (Jon, 2026-11-16): it pays off every day.
 
