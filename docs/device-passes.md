@@ -3,13 +3,16 @@
 ## Gates
 
 - **interval-walk Dispatch 2:** On iPhone with Watch paired, open Program > Interval walk > Send to Watch. Confirm the preview shows the warm-up, five fast/easy rounds, and cool-down; add and start it on Watch; verify the interval tone and tap, the walk in Activity, and the changed-plan message after applying six rounds and sending again. Say whether Health shows one walking workout and Fitness shows the intervals as segments; that answer decides whether Activity could mark interval-walk days. ([brief](efforts/archive/interval-walk.md))
-- **calories-callout:** Check the callout in light and dark mode near both chart ends, then confirm it clears on lift and during page scrolling. ([brief](efforts/archive/calories-callout.md))
 - **walking-in-full Dispatch 1:** On a TestFlight build, open Activity. Thursday (the New York day) shows about 12 miles, close to the Fitness app's Walking + Running Distance for that day. A day with a recorded walk still shows the walk icon, and this week's "mi" in the summary matches the days added up. ([brief](efforts/archive/walking-in-full.md))
 - **walking-in-full Dispatch 2:** Next Workout shows the interval walk under Complete Workout, with the same plan and minutes as Program. Complete the workout: the next one (A or B) shows the walk too. ([brief](efforts/archive/walking-in-full.md))
 - **watch-workout-completes:** On the iPhone with the TestFlight build, end a strength workout on the Watch and open Fit Happens; Next Workout should advance and Last done should show the Watch workout time. In Fix a workout, remove a non-latest completion; the next workout should stay the same and reopening the app should not restore it. ([brief](efforts/archive/watch-workout-completes.md))
 - **chat-sees-activity:** On Jon’s iPhone with TestFlight and the helper reinstalled, refresh Chat Access and compare this week’s miles and active calories with Activity. ([brief](efforts/archive/chat-sees-activity.md))
 - **weekly-waist:** TestFlight build on Jon’s iPhone: open Fit Happens on Wednesday → Health asks for Waist Circumference; tap Save → the check-in closes and Health shows the waist sample; open Activity → Body shows its value and date; tap Refresh in Chat Access → ChatGPT’s get_activity reports the same waist. ([brief](efforts/archive/weekly-waist.md))
-- **scale:** On the mini, after `scale-agent` merges: run `scripts/install-scale-listener.sh` → it retires the hand-made agent, and Login Items lists Fit Happens Scale Listener, allowed; grant Bluetooth if asked; profile.json is already written; step on barefoot → an fhreading file appears in Inbox with scale weight in kg and nonzero bodyFatPercent; restart the mini and step on again → a second file. On Jon's iPhone with TestFlight: grant Weight and Body Fat Percentage, step on barefoot → Health shows Fit Happens weight and body fat; step on again that day → no second sample; Activity shows weight; another person's reading → no Health sample. ([brief](efforts/archive/scale.md))
+- **scale:** At home, with the mini's listener installed (setup, below). Step on barefoot; restart the mini and step on barefoot again; tell the architect, who reads the two `fhreading` files in the Inbox (scale weight in kg, nonzero bodyFatPercent). Then on Jon's iPhone with a TestFlight build of `ba4436b` or later: grant Weight and Body Fat Percentage, step on barefoot, open Fit Happens → Health shows Fit Happens weight and body fat; step on again that day → no second sample; Activity shows weight; another person's reading → no Health sample. ([brief](efforts/archive/scale.md))
+
+## Setup steps held for Jon
+
+- **Before scale's gate, after `scale-agent` merges:** on the mini, in `~/code/fit-happens` on `main`, run `scripts/install-scale-listener.sh` → it retires the hand-made agent and says the listener is running. If it asks, allow Fit Happens Scale Listener in System Settings → General → Login Items, and grant Bluetooth. `profile.json` is already written.
 
 ## Run sheet
 
@@ -50,24 +53,19 @@ shows about 12 miles; the Fitness app's Walking + Running Distance for 12-03 is 
 still has the walk icon. The **This week** line's mi equals this week's days added up. *(weekly-waist,
 walking-in-full Dispatch 1)*
 
-**2.5** Active calories → touch and hold a bar near the left end, then near the right end → each callout shows the
-date, the day's kcal and the 7-day average, whole and readable. Lift → the callout and rule go. Start a scroll with
-your thumb on the chart → no black bar, and no day stays selected. Switch to dark mode in Control Center and repeat
-both ends. *(calories-callout)*
-
 *Chat*
 
-**2.6** Settings → **Chat Access** on → **Refresh**. In a ChatGPT chat with Fit Happens: "What are this week's miles
+**2.5** Settings → **Chat Access** on → **Refresh**. In a ChatGPT chat with Fit Happens: "What are this week's miles
 and active calories, and my latest waist?" → it calls `get_activity`; miles and kcal match Activity's This week line
 (give or take what you've done since Refresh), and the waist matches 2.2. *(chat-sees-activity, weekly-waist)*
 
 *The interval walk to the Watch*
 
-**2.7** Program → Interval walk → **Send to Watch** → the preview shows the warm-up, your rounds of fast/easy (six,
+**2.6** Program → Interval walk → **Send to Watch** → the preview shows the warm-up, your rounds of fast/easy (six,
 if the program is as the 12-02 pass left it), and the cool-down, with the right minutes. **Add**. Program shows no
 "Changed" line. *(interval-walk Dispatch 2)*
 
-**2.8** In the same chat, ask for one round more or fewer. Program → From Chat → the review shows only the rounds
+**2.7** In the same chat, ask for one round more or fewer. Program → From Chat → the review shows only the rounds
 change → **Apply** → Program says "Changed since you last sent it". **Send to Watch** → **Add** → the line goes.
 The Watch now has both copies; delete the older one in its Workout app if you like. *(interval-walk Dispatch 2)*
 
