@@ -9,6 +9,7 @@
 	<key>ProgramArguments</key>
 	<array>
 		<string>Fit Happens Scale Listener</string>
+		<string>--listen</string>
 	</array>
 	<key>RunAtLoad</key>
 	<true/>

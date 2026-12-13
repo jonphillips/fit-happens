@@ -3,6 +3,11 @@
 History, newest first. The PR that completes a dispatch adds its entry naming its branch
 (jon-platform ADR-0005 D5). No dispatch reads this file.
 
+## 2026-12-13 — The scale listener registers its own agent (`effort/scale-agent`)
+
+- **Result:** The listener registers and unregisters its embedded LaunchAgent through SMAppService; the installer retires the hand-made plist and verifies the registered agent is running. Expected scale disconnects log at notice. Recorded the fired headless-listener seam in jon-platform SEAM-LEDGER.md.
+- **Verification:** scripts/check-drift.sh and the FitHappensScaleListener Release build passed.
+
 ## 2026-12-12 — Device-pass triage applied (`plan/device-pass-triage`)
 
 - **Result:** Fit Happens' section of jon-platform's

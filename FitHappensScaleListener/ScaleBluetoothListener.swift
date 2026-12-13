@@ -60,7 +60,11 @@ final class ScaleBluetoothListener: NSObject, CBCentralManagerDelegate, CBPeriph
   }
 
   func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: Error?) {
-    if let error { logFailure("Disconnected", error: error) }
+    if error == nil || (error as? CBError)?.code == .peripheralDisconnected {
+      scaleLogger.notice("Scale disconnected")
+    } else {
+      logFailure("Disconnected", error: error)
+    }
     resetAndScan()
   }
 
