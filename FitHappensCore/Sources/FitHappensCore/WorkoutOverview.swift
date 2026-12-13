@@ -22,7 +22,7 @@ public struct WorkoutOverviewExercise: Equatable, Sendable, Identifiable {
 public struct WorkoutOverview: Equatable, Sendable {
   public var workoutKey: String
   public var exercises: [WorkoutOverviewExercise]
-  public var lastCompletedAt: Date?
+  public var lastCompletion: CompletionSummary?
   public var intervalWalk: IntervalWalkOverview?
 
   public static func make(
@@ -34,7 +34,7 @@ public struct WorkoutOverview: Equatable, Sendable {
     }
     return WorkoutOverview(
       workoutKey: workout.key, exercises: workout.exercises,
-      lastCompletedAt: latestCompletion?.completedAt,
+      lastCompletion: latestCompletion,
       intervalWalk: overview.intervalWalk
     )
   }

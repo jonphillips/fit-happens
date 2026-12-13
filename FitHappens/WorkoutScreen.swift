@@ -185,9 +185,10 @@ private struct WorkoutSummaryRow: View {
       VStack(alignment: .leading, spacing: 6) {
         Text("Workout \(overview.workoutKey)")
           .font(.largeTitle.bold())
-        if let lastCompletedAt = overview.lastCompletedAt {
+        if let lastCompletion = overview.lastCompletion {
           Button(action: lastDoneTapped) {
-            Text("Last done \(lastCompletedAt, format: .dateTime.month().day().year())")
+            let date = lastCompletion.completedAt.formatted(.dateTime.month().day().year())
+            Text("Last done: Workout \(lastCompletion.workoutKey), \(date)")
               .foregroundStyle(.secondary)
           }
           .buttonStyle(.plain)
