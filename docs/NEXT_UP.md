@@ -1,6 +1,5 @@
-# Next Up — The scale listener registers its own agent
+# Next Up — nothing dispatched
 
-**Slices:** effort `scale-agent`
-**Briefs:** [docs/efforts/scale-agent.md](efforts/scale-agent.md)
-**Done when:** per the brief
+Nothing dispatched.
+
 **Owed:** see [device-passes.md](device-passes.md)
