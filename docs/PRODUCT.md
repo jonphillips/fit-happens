@@ -27,8 +27,9 @@ program.*
 - Weight changes by stepper, in each exercise's own increment. Bodyweight exercises show no weight.
   This is the only place a weight changes by hand.
 - A prominent **Complete Workout**. It records a snapshot and advances the rotation.
-- The "Last done" line is the quick correction: tap it to change that workout's date ("I did it
-  yesterday") or undo it (ADR-0003 D3).
+- The "Last done" line names the most recent workout and its date ("Last done: Workout B, Dec 13"),
+  since it sits under the next workout's title. It's the quick correction: tap it to change that
+  workout's date ("I did it yesterday") or undo it (ADR-0003 D3).
 - When Apple Health has a strength workout since the last completion that isn't linked yet, the app
   marks the next workout done with that workout's time when it opens, with no tap (ADR-0004; *amended
   2026-12-08*, it used to offer). Ending the Watch session Jon already starts is the usual path to completion,
