@@ -65,8 +65,8 @@ compile. The device gate covers the behavior.
 
 **Done when:**
 - `scripts/check-drift.sh` passes, and the listener Release build passes.
-- Closeout (ADR-0005 D16). No new gate line: the `scale` gate's mini half, reworded in this plan PR, is this
-  dispatch's gate.
+- Closeout (ADR-0005 D16). No new gate line: the setup line "Before scale's gate" and the `scale` gate's mini
+  half in `device-passes.md` are this dispatch's gate.
 
 **Notes.** No schema, CloudKit, or iPhone change, so no new TestFlight build is owed for this dispatch. Seam
 (jon-platform `SEAM-LEDGER.md` § Headless Mac listener): the registration now matches Vinyl Fever's, which is the

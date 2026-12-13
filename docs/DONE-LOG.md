@@ -3,6 +3,19 @@
 History, newest first. The PR that completes a dispatch adds its entry naming its branch
 (jon-platform ADR-0005 D5). No dispatch reads this file.
 
+## 2026-12-12 — Device-pass triage applied (`plan/device-pass-triage`)
+
+- **Result:** Fit Happens' section of jon-platform's
+  [device-pass triage](https://github.com/jonphillips/jon-platform/blob/main/docs/reviews/2026-12-12-device-pass-triage.md),
+  on Jon's go-ahead. **calories-callout** is retired as lapsed (feel, from 2026-12-06): daily use covers it, and Jon
+  reports what looks wrong. Run sheet step 2.5 went with it, and 2.6–2.8 are now 2.5–2.7. **scale** is split by
+  `agent-collaboration.md` § Device gates: the listener install moves under a new *Setup steps held for Jon*
+  heading, the gate keeps the step-ons and the iPhone, and the architect reads the `fhreading` files. Owed: 8 → 7.
+- **Verification:** the scale's mini half is partly in already. On 2026-12-12 the listener (on the architect's
+  stand-in agent, before `scale-agent`) staged two readings from the bathroom one floor down: 58.8 kg at 11:47
+  (someone else, left in the Inbox for the gate's last step) and Jon's 85.9 kg at 11:52 (in socks, so no body fat;
+  deleted at Jon's word). Bluetooth reach is settled; body fat and the restart are still owed.
+
 ## 2026-12-11 — The scale feeds Health through the mini (`effort/scale`)
 
 - **Result:** Added the Renpho listener, protocol and inbox handling, phone attribution, Health writes, and the “Is this you?” prompt.
