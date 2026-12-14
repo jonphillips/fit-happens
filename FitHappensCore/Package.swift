@@ -6,7 +6,7 @@ let package = Package(
   platforms: [.iOS("27.0"), .macOS("27.0")],
   products: [.library(name: "FitHappensCore", targets: ["FitHappensCore"])],
   dependencies: [
-    .package(url: "https://github.com/pointfreeco/sqlite-data", from: "1.0.0"),
+    .package(path: "../../jon-platform/Vendor/sqlite-data"),
     .package(path: "../../jon-platform/packages/CloudSyncKit"),
     .package(path: "../../jon-platform/packages/LLMHandoffKit"),
     .package(url: "https://github.com/pointfreeco/swift-dependencies", from: "1.0.0"),
