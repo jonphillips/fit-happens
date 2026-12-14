@@ -9,6 +9,7 @@
 - **chat-sees-activity:** On Jon’s iPhone with TestFlight and the helper reinstalled, refresh Chat Access and compare this week’s miles and active calories with Activity. ([brief](efforts/archive/chat-sees-activity.md))
 - **weekly-waist:** TestFlight build on Jon’s iPhone: open Fit Happens on Wednesday → Health asks for Waist Circumference; tap Save → the check-in closes and Health shows the waist sample; open Activity → Body shows its value and date; tap Refresh in Chat Access → ChatGPT’s get_activity reports the same waist. ([brief](efforts/archive/weekly-waist.md))
 - **scale:** At home, with the mini's listener installed (setup, below). Step on barefoot; restart the mini and step on barefoot again; tell the architect, who reads the two `fhreading` files in the Inbox (scale weight in kg, nonzero bodyFatPercent). Then on Jon's iPhone with a TestFlight build of `ba4436b` or later: grant Weight and Body Fat Percentage, step on barefoot, open Fit Happens → Health shows Fit Happens weight and body fat; step on again that day → no second sample; Activity shows weight; another person's reading → no Health sample. ([brief](efforts/archive/scale.md))
+- **CloudSyncKit SQLiteData upgrade:** Launch the new build on Jon’s iPhone → Settings → Sync reaches Up to date with no rows missing. ([Fit Happens #75](https://github.com/jonphillips/fit-happens/pull/75))
 
 ## Setup steps held for Jon
 
