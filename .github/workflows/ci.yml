@@ -16,6 +16,6 @@ jobs:
     with:
       package-path: FitHappensCore
       platform-relative-root: ../../
-      test-runner: macos-26
+      test-runner: jon-mini
       min-swift: "6.4"
     secrets: inherit
