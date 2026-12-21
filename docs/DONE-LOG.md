@@ -3,6 +3,11 @@
 History, newest first. The PR that completes a dispatch adds its entry naming its branch
 (jon-platform ADR-0005 D5). No dispatch reads this file.
 
+## 2026-12-21 — Verify in tiers (`effort/verify-in-tiers`)
+
+- **Result:** Added scripts/verify and included the macOS scale listener in the drift gate.
+- **Verification:** Ran against 1d51f05 (pushed to origin/effort/verify-in-tiers). Passed: scripts/check-drift.sh; xcodebuild -project FitHappens.xcodeproj -scheme FitHappensScaleListener -destination generic/platform=macOS -skipMacroValidation -onlyUsePackageVersionsFromResolvedFile -derivedDataPath .build/DerivedData -clonedSourcePackagesDirPath .build/SourcePackages build; xcodebuild -project FitHappens.xcodeproj -scheme FitHappens -destination generic/platform=iOS Simulator -skipMacroValidation -onlyUsePackageVersionsFromResolvedFile -derivedDataPath .build/DerivedData -clonedSourcePackagesDirPath .build/SourcePackages build; xcodebuild -resolvePackageDependencies -project FitHappens.xcodeproj -scheme FitHappens; swift test --package-path FitHappensInboxKit; swift test --package-path FitHappensMCP; swift test --package-path FitHappensCore; swiftlint lint --strict --quiet. Failed: none. Bash 3.2 and Homebrew Bash fixture tests passed; SwiftPM refreshed the Core resolution during verification and the generated change was restored.
+
 ## 2026-12-13 — The scale listener registers its own agent (`effort/scale-agent`)
 
 - **Result:** The listener registers and unregisters its embedded LaunchAgent through SMAppService; the installer retires the hand-made plist and verifies the registered agent is running. Expected scale disconnects log at notice. Recorded the fired headless-listener seam in jon-platform SEAM-LEDGER.md.
