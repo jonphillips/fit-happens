@@ -25,8 +25,10 @@ check --list
 check --list HEAD
 echo app > FitHappens/App.swift
 check --list
+CDPATH=. check --list
+git update-ref -d refs/remotes/origin/main
 check --full --list
-if "$BASH" scripts/verify --unknown >/dev/null 2>&1; then
+if "$BASH" scripts/verify --list --unknown >/dev/null 2>&1; then
   echo 'verify accepted an unknown option' >&2
   exit 1
 fi

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)"
 base=""
 full=0
 list=0
