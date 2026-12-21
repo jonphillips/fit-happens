@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)"
+base=""
+full=0
+list=0
+for arg in "$@"; do
+  case "$arg" in
+    --full) full=1 ;;
+    --list) list=1 ;;
+    -*) echo "verify: unknown option $arg" >&2; exit 1 ;;
+    *) if [[ -n "$base" ]]; then echo 'verify: too many bases' >&2; exit 1; fi; base="$arg" ;;
+  esac
+done
+if [[ "$full" == 0 ]]; then
+  base="${base:-$(git merge-base HEAD origin/main)}"
+fi
+if [[ "$list" == 1 ]]; then
+  echo 'scripts/check-drift.sh'
+  exit 0
+fi
+"${JON_PLATFORM:-$HOME/code/jon-platform}/scripts/quiet-run" scripts/check-drift.sh
