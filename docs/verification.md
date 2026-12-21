@@ -6,7 +6,9 @@ device-only risk (HealthKit, CloudKit, Bluetooth) in the PR as unverified and st
 
 ## The gate
 
-Use `scripts/check-drift.sh` as the single local entry point. It runs, in order:
+Run `scripts/verify` before ready; it runs `scripts/check-drift.sh` through `quiet-run`.
+`ran --required` checks its recorded result at closeout, and the nightly run uses
+`scripts/verify --full`. The drift check runs, in order:
 
 1. `xcodegen generate --quiet`.
 2. Strict SwiftLint through `~/code/jon-platform/scripts/quiet-run`.
@@ -15,7 +17,8 @@ Use `scripts/check-drift.sh` as the single local entry point. It runs, in order:
 5. The `FitHappensInboxKit` model tests through `quiet-run`.
 6. Xcode package resolution, then the pinned iOS Simulator build with macro validation skipped and
    build caches under `.build/`.
-7. `~/code/jon-platform/scripts/check-handoff`.
+7. A pinned macOS build of `FitHappensScaleListener` using the same build caches.
+8. `~/code/jon-platform/scripts/check-handoff`.
 
 `FitHappensInboxKit` owns the injectable inbox model so its apply/claim/discard behavior and watcher
 lifecycle tests run with SwiftPM on macOS, without booting a simulator.

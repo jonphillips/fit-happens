@@ -19,4 +19,13 @@ xcodegen generate --quiet
   -derivedDataPath .build/DerivedData \
   -clonedSourcePackagesDirPath .build/SourcePackages \
   build
+"$quiet_run" xcodebuild \
+  -project FitHappens.xcodeproj \
+  -scheme FitHappensScaleListener \
+  -destination 'generic/platform=macOS' \
+  -skipMacroValidation \
+  -onlyUsePackageVersionsFromResolvedFile \
+  -derivedDataPath .build/DerivedData \
+  -clonedSourcePackagesDirPath .build/SourcePackages \
+  build
 "$platform/scripts/check-handoff"
