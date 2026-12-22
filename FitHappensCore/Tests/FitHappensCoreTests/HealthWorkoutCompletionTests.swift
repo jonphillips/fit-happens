@@ -54,6 +54,61 @@ struct HealthWorkoutCompletionTests {
     #expect(secondPass.isEmpty)
   }
 
+  @Test func aHealthWorkoutAfterTheLastCompletionAdvancesAndDatesLastDone() throws {
+    let database = try databaseWithTwoWorkouts()
+    try database.write { connection in
+      _ = try WorkoutHistoryOperations.complete(
+        workoutKey: "A", at: Date(timeIntervalSince1970: 100), completionID: uuid(1), makeID: { uuid(11) },
+        in: connection
+      )
+    }
+    let before = try #require(try currentOverview(in: database))
+    let workout = healthWorkout(1, start: 200, end: 300)
+
+    try database.write { connection in
+      _ = try WorkoutHistoryOperations.completeFromHealth(
+        [workout], now: Date(timeIntervalSince1970: 500), dismissedWorkoutIDs: [], makeID: UUID.init,
+        in: connection
+      )
+    }
+    let after = try #require(try currentOverview(in: database))
+
+    #expect(before.workoutKey == "B")
+    #expect(after.workoutKey == "A")
+    #expect(after.lastCompletion?.completedAt == workout.end)
+  }
+
+  @Test func aRemovedCompletionStaysRemovedWhenTheDatabaseIsReopened() throws {
+    let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).sqlite")
+    defer { try? FileManager.default.removeItem(at: url) }
+    let first = healthWorkout(1, start: 100, end: 200)
+    let second = healthWorkout(2, start: 300, end: 400)
+    let now = Date(timeIntervalSince1970: 500)
+
+    let database = try databaseWithTwoWorkouts(DatabaseQueue(path: url.path))
+    try database.write { connection in
+      _ = try WorkoutHistoryOperations.completeFromHealth(
+        [first, second], now: now, dismissedWorkoutIDs: [], makeID: UUID.init, in: connection
+      )
+      let removed = try #require(try Completion.all.fetchAll(connection).first { $0.healthWorkoutID == first.id })
+      try WorkoutHistoryOperations.remove(removed.id, in: connection)
+    }
+    let dismissals = HealthWorkoutDismissals.dismiss(first.id, at: now, in: "")
+    try database.close()
+
+    let reopened = try DatabaseQueue(path: url.path)
+    let recorded = try reopened.write { connection in
+      try WorkoutHistoryOperations.completeFromHealth(
+        [first, second], now: now, dismissedWorkoutIDs: HealthWorkoutDismissals.ids(in: dismissals),
+        makeID: UUID.init, in: connection
+      )
+    }
+
+    #expect(recorded.isEmpty)
+    #expect(try reopened.read { try Completion.all.fetchAll($0).map(\.healthWorkoutID) } == [second.id])
+    #expect(try currentOverview(in: reopened)?.workoutKey == "A")
+  }
+
   @Test func removingMiddleCompletionLeavesRotationOnLatestCompletion() throws {
     let database = try databaseWithTwoWorkouts()
     try database.write { connection in
@@ -117,8 +172,8 @@ struct HealthWorkoutCompletionTests {
   }
 }
 
-private func databaseWithTwoWorkouts() throws -> DatabaseQueue {
-  let database = try DatabaseQueue()
+private func databaseWithTwoWorkouts(_ queue: DatabaseQueue? = nil) throws -> DatabaseQueue {
+  let database = try queue ?? DatabaseQueue()
   try FitHappensDatabaseMigrations.makeMigrator().migrate(database)
   let exercise = Exercise(id: uuid(20), key: "lift", name: "Lift", loadKind: .weight, currentLoadPounds: 10)
   let workoutA = Workout(id: uuid(21), key: "A", position: 0)

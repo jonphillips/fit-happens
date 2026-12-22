@@ -22,6 +22,37 @@ struct WorkoutOverviewTests {
     #expect(withoutWalk?.intervalWalk == nil)
   }
 
+  @Test func nextWorkoutShowsTheSameIntervalWalkPlanAndMinutesAsProgram() throws {
+    let program = CurrentProgram(
+      exercises: [], workouts: [CurrentWorkout(key: "A", exerciseKeys: [], prescriptions: [:])],
+      intervalWalk: inventedWalk
+    )
+    let next = try #require(WorkoutOverview.make(program: program, latestCompletion: nil)?.intervalWalk)
+    let listed = try #require(ProgramOverview.make(program: program, latestCompletion: nil)?.intervalWalk)
+
+    #expect(next == listed)
+    #expect(next.planText == "4 min easy · 3 × (2 min fast, 1 min easy) · 4 min easy")
+    #expect(next.totalMinutesText == "17 min")
+  }
+
+  @Test func completingAWorkoutShowsTheIntervalWalkOnTheNextOneToo() throws {
+    let database = try databaseWithTwoWorkouts()
+    try database.write { try IntervalWalkApplication.reconcile(inventedWalk, in: $0) }
+    let before = try #require(try currentOverview(in: database))
+
+    try database.write { connection in
+      _ = try WorkoutHistoryOperations.complete(
+        workoutKey: before.workoutKey, at: Date(timeIntervalSince1970: 100), completionID: uuid(1),
+        makeID: { uuid(11) }, in: connection
+      )
+    }
+    let after = try #require(try currentOverview(in: database))
+
+    #expect(before.workoutKey == "A")
+    #expect(after.workoutKey == "B")
+    #expect(after.intervalWalk == IntervalWalkOverview.make(inventedWalk))
+  }
+
   @Test func overviewUsesCanonicalProgramAndOmitsRetiredExercises() throws {
     let chosenBenchID = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
     let duplicateBenchID = UUID(uuidString: "00000000-0000-0000-0000-000000000002")!
@@ -139,6 +170,10 @@ struct WorkoutOverviewTests {
     #expect(try currentOverview(in: database)?.workoutKey == "B")
   }
 }
+
+private let inventedWalk = IntervalWalkPlan(
+  name: "City intervals", warmupMinutes: 4, fastMinutes: 2, easyMinutes: 1, rounds: 3, cooldownMinutes: 4
+)
 
 private func databaseWithTwoWorkouts() throws -> DatabaseQueue {
   let database = try DatabaseQueue()

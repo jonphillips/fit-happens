@@ -44,6 +44,25 @@ struct FitHappensMCPTests {
     #expect(!activity.text.contains("Nothing from Health yet."))
   }
 
+  @Test func getActivityReportsTheExportsWaist() async throws {
+    let export = validExport().replacingOccurrences(
+      of: "\"bodyMass\":[]",
+      with: "\"bodyMass\":[],\"waist\":[{\"day\":\"2026-11-11\",\"inches\":33.25},{\"day\":\"2026-11-18\",\"inches\":33.5}]"
+    )
+    let home = try makeHome(with: export)
+    defer { try? FileManager.default.removeItem(at: home) }
+    let server = FitHappensMCPServer.make(home: home, now: { Date(timeIntervalSince1970: 1_795_000_000) })
+
+    let activity = try await call("get_activity", on: server)
+    #expect(!activity.isError)
+    let root = try #require(JSONSerialization.jsonObject(with: Data(activity.text.utf8)) as? [String: Any])
+    let waist = try #require(root["waist"] as? [[String: Any]])
+    let latest = try #require(root["latestWaist"] as? [String: Any])
+    #expect(waist.compactMap { $0["inches"] as? Double } == [33.25, 33.5])
+    #expect(latest["day"] as? String == "2026-11-18")
+    #expect(latest["inches"] as? Double == 33.5)
+  }
+
   @Test func reportsNoExportYetThroughTheMCPHarness() async throws {
     let home = try makeContainer()
     defer { try? FileManager.default.removeItem(at: home) }
