@@ -48,11 +48,12 @@ final class ChatAccessExportModel {
   @ObservationIgnored private let refreshModel: ChatAccessExportRefresh
 
   init() {
+    @Dependency(\.defaultAppStorage) var defaults
     @Dependency(\.defaultDatabase) var database
     @Dependency(\.date) var date
     @Dependency(\.healthClient) var healthClient
     @Dependency(\.chatAccessContainer) var folderClient
-    let settings = ChatAccessExportSettings(defaults: .standard)
+    let settings = ChatAccessExportSettings(defaults: defaults)
     refreshModel = ChatAccessExportRefresh(
       writer: ChatAccessExportWriter(),
       resolveFolder: { try await folderClient.resolveFolder() },
