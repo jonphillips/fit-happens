@@ -93,7 +93,7 @@ private struct FitHappensScene: View {
       guard phase == .background else {
         return
       }
-      chatAccessModel.appDidEnterBackground()
+      Task { await chatAccessModel.appDidEnterBackground() }
     }
   }
 
