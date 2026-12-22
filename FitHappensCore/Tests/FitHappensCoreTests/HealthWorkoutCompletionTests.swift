@@ -90,10 +90,15 @@ struct HealthWorkoutCompletionTests {
       _ = try WorkoutHistoryOperations.completeFromHealth(
         [first, second], now: now, dismissedWorkoutIDs: [], makeID: UUID.init, in: connection
       )
-      let removed = try #require(try Completion.all.fetchAll(connection).first { $0.healthWorkoutID == first.id })
+      // Backdating the later workout makes it non-latest while its Health workout stays newer than the latest
+      // completion, so only the dismissal keeps it from being recorded again.
+      let removed = try #require(try Completion.all.fetchAll(connection).first { $0.healthWorkoutID == second.id })
+      try WorkoutHistoryOperations.correctDate(
+        Date(timeIntervalSince1970: 50), completionID: removed.id, in: connection
+      )
       try WorkoutHistoryOperations.remove(removed.id, in: connection)
     }
-    let dismissals = HealthWorkoutDismissals.dismiss(first.id, at: now, in: "")
+    let dismissals = HealthWorkoutDismissals.dismiss(second.id, at: now, in: "")
     try database.close()
 
     let reopened = try DatabaseQueue(path: url.path)
@@ -105,8 +110,8 @@ struct HealthWorkoutCompletionTests {
     }
 
     #expect(recorded.isEmpty)
-    #expect(try reopened.read { try Completion.all.fetchAll($0).map(\.healthWorkoutID) } == [second.id])
-    #expect(try currentOverview(in: reopened)?.workoutKey == "A")
+    #expect(try reopened.read { try Completion.all.fetchAll($0).map(\.healthWorkoutID) } == [first.id])
+    #expect(try currentOverview(in: reopened)?.workoutKey == "B")
   }
 
   @Test func removingMiddleCompletionLeavesRotationOnLatestCompletion() throws {

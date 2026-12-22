@@ -297,3 +297,26 @@ struct ActivityProjectionTests {
     )
   }
 }
+
+extension ActivityProjectionTests {
+  @Test func weeklyMilesEqualThisWeeksCalendarDaysAddedUp() throws {
+    let calendar = makeCalendar()
+    let now = makeDate(calendar, day: 18, hour: 12)
+    let distances = [(15, 7.0), (16, 1.04), (17, 1.04), (18, 2.5)].map { day, miles in
+      HealthDailyDistance(date: makeDate(calendar, day: day, hour: 8), meters: miles * 1_609.344)
+    }
+    let week = try #require(calendar.dateInterval(of: .weekOfYear, for: now))
+    let days = ActivityProjection.calendarDays(
+      now: now, calendar: calendar, completions: [], strengthWorkouts: [], walkingWorkouts: [],
+      walkingDistances: distances
+    )
+    let summary = try #require(ActivityProjection.weeklySummary(
+      now: now, calendar: calendar, completions: [], strengthWorkouts: [], walkingWorkouts: [],
+      walkingDistances: distances, activeCalories: []
+    ))
+    let addedUp = days.filter { week.contains($0.date) }.compactMap(\.walkingMiles).reduce(0, +)
+
+    #expect(abs(summary.walkingMiles - addedUp) < 0.000_001)
+    #expect(abs(addedUp - 4.58) < 0.000_001)
+  }
+}
