@@ -115,12 +115,7 @@ final class ChatAccessExportModel {
     guard chatAccessEnabled, !isRefreshing else {
       return
     }
-    Task {
-      guard chatAccessEnabled, !isRefreshing else {
-        return
-      }
-      await refreshModel.refresh()
-    }
+    Task.immediate { await refreshModel.refresh() }
   }
 
   func appDidEnterBackground() async {
