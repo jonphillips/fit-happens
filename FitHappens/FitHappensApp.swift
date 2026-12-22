@@ -93,7 +93,8 @@ private struct FitHappensScene: View {
       guard phase == .background else {
         return
       }
-      chatAccessModel.appDidEnterBackground()
+      // Start the background task before the scene callback returns.
+      Task.immediate { await chatAccessModel.appDidEnterBackground() }
     }
   }
 

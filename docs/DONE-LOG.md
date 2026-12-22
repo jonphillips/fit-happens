@@ -3,6 +3,11 @@
 History, newest first. The PR that completes a dispatch adds its entry naming its branch
 (jon-platform ADR-0005 D5). No dispatch reads this file.
 
+## 2026-12-21 — Adopt ChatAccessKit's export refresh (`effort/chat-access-export-refresh-adoption`)
+
+- **Result:** Delegated chat export lifecycle and background cancellation to ChatAccessKit while retaining the existing export builder, Health reads, and Settings messages. The architect accepted the earlier Health cutoff supplied by the kit.
+- **Verification:** Ran against dceed95 (pushed to origin/effort/chat-access-export-refresh-adoption). Passed: scripts/check-drift.sh; xcodebuild -project FitHappens.xcodeproj -scheme FitHappensScaleListener -destination generic/platform=macOS -skipMacroValidation -onlyUsePackageVersionsFromResolvedFile -derivedDataPath .build/DerivedData -clonedSourcePackagesDirPath .build/SourcePackages build; xcodebuild -project FitHappens.xcodeproj -scheme FitHappens -destination generic/platform=iOS Simulator -skipMacroValidation -onlyUsePackageVersionsFromResolvedFile -derivedDataPath .build/DerivedData -clonedSourcePackagesDirPath .build/SourcePackages build; xcodebuild -resolvePackageDependencies -project FitHappens.xcodeproj -scheme FitHappens; swift test --package-path FitHappensInboxKit; swift test --package-path FitHappensMCP; swift test --package-path FitHappensCore; swiftlint lint --strict --quiet. Failed: none. 119 Core tests, 9 MCP tests, and 5 InboxKit tests passed; iOS and Mac builds passed. HealthKit and background execution were not exercised on a device; the shared lifecycle is covered by the Yes Chef device gate.
+
 ## 2026-12-21 — Verify in tiers (`effort/verify-in-tiers`)
 
 - **Result:** Added scripts/verify and included the macOS scale listener in the drift gate.

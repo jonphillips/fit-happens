@@ -73,5 +73,5 @@ held is that a chat sees what the app shows Jon. This closes the gap without cha
 
 **Notes.** Reads only; no new Health permission and no schema change. Strength workouts from Health stay out of
 the export: since [watch-workout-completes](watch-workout-completes.md) landed, a Watch workout becomes a completion,
-so `get_history` already has it. [chat-access-export-refresh-adoption](../chat-access-export-refresh-adoption.md) keeps
+so `get_history` already has it. [chat-access-export-refresh-adoption](chat-access-export-refresh-adoption.md) keeps
 `readHealth` as it finds it, so whichever lands second rebases onto the other without a design change.

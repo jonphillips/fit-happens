@@ -1,6 +1,5 @@
-# Next Up — Adopt ChatAccessKit's export refresh
+# Next Up — nothing dispatched
 
-**Slices:** effort `chat-access-export-refresh-adoption`
-**Briefs:** [docs/efforts/chat-access-export-refresh-adoption.md](efforts/chat-access-export-refresh-adoption.md)
-**Done when:** per the brief
+Nothing dispatched.
+
 **Owed:** see [device-passes.md](device-passes.md)

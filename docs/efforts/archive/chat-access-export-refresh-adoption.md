@@ -4,7 +4,7 @@
 shared export refresh in `ChatAccessKit`, keeping Fit Happens' export builder and Health read. No schema, sync,
 export-format, or behavior change.
 
-**Implements:** jon-platform [ADR-0011](../../../jon-platform/docs/adr/0011-chat-access-export-refresh.md) D4 step 3. This
+**Implements:** jon-platform [ADR-0011](../../../../jon-platform/docs/adr/0011-chat-access-export-refresh.md) D4 step 3. This
 app's model was copied from Galavant's, which the kit was lifted from, so adopting it should change nothing a person can
 see. Its blocker cleared: the package merged as jon-platform #198 (2026-11-28) with yes-chef #542, and Galavant adopted it
 on 2026-12-13 (galavant `docs/efforts/archive/chat-access-export-refresh-adoption.md`), which is the closest model.
