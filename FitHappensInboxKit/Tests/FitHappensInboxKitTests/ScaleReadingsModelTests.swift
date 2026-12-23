@@ -86,6 +86,17 @@ struct ScaleReadingsModelTests {
     }
   }
 
+  @Test(.timeLimit(.minutes(1)))
+  func readingFarFromJonsWeightIsClaimedWithoutAskingOrSaving() async throws {
+    let readings = [reading(pounds: 130, at: "2026-11-19T06:40:00Z")]
+
+    try await withScaleReadings(readings, startingWeight: 180) { model, recorder in
+      await waitUntil { recorder.state.withLock { $0.claims.count == 1 } }
+      #expect(recorder.state.withLock { $0.saves.isEmpty })
+      #expect(model.rows.isEmpty)
+    }
+  }
+
   private func withScaleReadings(
     _ readings: [ScaleReading],
     startingWeight: Double,

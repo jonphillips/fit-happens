@@ -40,8 +40,8 @@ passes we can eliminate with tests." Fit Happens was missed in the first round (
   Workout, and Last done shows its end time. (b) In Fix a workout, removing a non-latest completion leaves the next
   workout unchanged. (c) The removal survives a reload from the database.
   **Remaining:** `- **watch-workout-completes:** On the iPhone with the TestFlight build, end a strength workout on the Watch and open Fit Happens → Next Workout advances and Last done shows the Watch workout's time. ([brief](efforts/archive/watch-workout-completes.md))`
-- **weekly-waist.** (a) The check-in is due on Wednesday and not on other days. (b) Activity → Body shows the latest
-  waist sample's value and date. (c) `get_activity` reports the same waist from the export.
+- **weekly-waist.** (a) The check-in is due from Wednesday until a waist is saved or the week is skipped. (b) Activity
+  → Body shows the latest waist sample's value and date. (c) `get_activity` reports the same waist from the export.
   **Remaining:** `- **weekly-waist:** TestFlight build on Jon’s iPhone: open Fit Happens on Wednesday → Health asks for Waist Circumference; tap Save → the check-in closes and Health shows the waist sample; tap Refresh in Chat Access → ChatGPT’s get_activity reports it. ([brief](efforts/archive/weekly-waist.md))`
 - **scale.** (a) A second reading the same day writes no second Health sample. (b) Another person's reading writes
   none. (c) Activity shows the weight from a Fit Happens sample.
@@ -65,4 +65,4 @@ passes we can eliminate with tests." Fit Happens was missed in the first round (
 
 ## Dispatch ledger
 
-- [ ] Dispatch 1 — every line above
+- [x] Dispatch 1 — every line above
