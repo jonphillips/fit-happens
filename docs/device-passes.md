@@ -18,8 +18,8 @@
 
 The gates above, as four sittings, written 2026-12-09 against `main` at 9e277e8. Each step ends with the gates it
 serves, and a gate clears once every step that names it passes. Report a sitting as "all pass", or give the step
-numbers that didn't, with a screenshot. The architect then deletes the cleared lines in a plan PR, with a DONE-LOG
-note. Steps are written as paragraphs, not a list, so `jon-todo` counts only the gates.
+numbers that didn't, with a screenshot. The architect then deletes the cleared lines in a plan PR.
+Steps are written as paragraphs, not a list, so the scripts that count gates see only the gates.
 
 **No new build.** TestFlight build 68 is 9e277e8, which is `main`, so every gate runs on it.
 

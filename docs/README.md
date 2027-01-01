@@ -16,4 +16,4 @@ audience, and GitHub PR state is the only status.
 | [scale-protocol.md](scale-protocol.md) | The Renpho ES-CS20M's frames, as tested on Jon's unit | Executor, via the scale brief |
 | [chat-access-setup.md](chat-access-setup.md) | Fit Happens helper values and refresh steps | Jon |
 | [device-passes.md](device-passes.md) | Device-only checks still owed to Jon | Jon; architect |
-| [DONE-LOG.md](DONE-LOG.md) | History, newest first | Humans; no dispatch reads it |
+| [DONE-LOG.md](DONE-LOG.md) | History until 2027-01-01, newest first; no longer written | Humans; no dispatch reads it |
